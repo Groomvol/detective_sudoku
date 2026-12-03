@@ -50,6 +50,8 @@ h1{font:400 clamp(28px,7.5vw,40px)/1.05 Kurale,Georgia,serif;margin:4px 0 0;text
 .cell.blocked svg.o{color:var(--obj)}
 .mark{position:absolute;inset:0;display:grid;place-items:center;color:#e0243f;text-shadow:0 0 3px #fff,0 0 6px #fff;font:500 clamp(18px,5vw,26px)/1 Manrope;pointer-events:none}
 .tok{position:absolute;z-index:2;inset:14%;border:3px solid #f0c25a;outline:2px solid #3a2618;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 clamp(14px,4vw,19px)/1 Kurale,Georgia,serif;background:var(--pc);box-shadow:0 0 0 2.5px var(--paper),0 4px 10px -3px rgba(0,0,0,.45);animation:drop .22s ease-out}
+.tok.sel{box-shadow:0 0 0 3px #fff,0 0 0 7px #f0c25a,0 6px 14px rgba(0,0,0,.4);transform:scale(1.08)}
+.cell:has(.tok){touch-action:none}
 .tok.bad{box-shadow:0 0 0 2.5px var(--paper),0 0 0 5px var(--red)}
 @keyframes drop{from{transform:scale(.4);opacity:0}}
 .walls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
@@ -121,7 +123,8 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
 .focus{background:light-dark(#fffaf0,#2f251d);border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;height:104px;overflow-y:auto;overscroll-behavior:contain}
 .focus .fh{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .focus .fh b{font:400 19px/1.2 Kurale,Georgia,serif;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}.focus .fh small{color:var(--mute);font-size:13px;font-weight:600;flex:1 1 0;overflow:hidden;text-overflow:ellipsis}
-.focus .where{flex:none;margin-left:auto;font-size:12px;font-weight:800;color:var(--mute);border:1.5px solid var(--line);border-radius:8px;padding:0 6px;line-height:20px}.focus .where.on{color:#fff;background:#3f7a4f;border-color:#3f7a4f}
+.focus .where{flex:none;margin-left:auto;font-size:12px;font-weight:800;color:var(--mute);border:1.5px solid var(--line);border-radius:8px;padding:0 6px;line-height:20px}.focus .rm{flex:none;border:1.5px solid var(--red);color:var(--red);background:none;border-radius:8px;font-size:12px;font-weight:800;padding:0 8px;line-height:24px;min-height:28px}
+.focus .where.on{color:#fff;background:#3f7a4f;border-color:#3f7a4f}
 .focus .empty{color:var(--mute);font-size:15px;margin:0}
 .focus .cl{margin-top:6px}
 .tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0}
@@ -626,7 +629,7 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
     <li>«Рядом» — соседняя клетка слева, справа, сверху или снизу в той же комнате. По диагонали и через стену не считается.</li>
     <li>Большая мебель может занимать две клетки. «Рядом» с ней — рядом с любой из её клеток; кто стоит на ней самой — «на» ней.</li>
     <li>Убийца — тот, кто остался с жертвой наедине в одной комнате.</li>
-    <li>Выберите портрет и нажмите на клетку — или перетащите портрет на план. Долгое нажатие на клетку подскажет, что в ней стоит.</li>
+    <li>Выберите портрет и нажмите на клетку — или перетащите портрет на план. Поставленного человека можно выделить нажатием и перенести в другую клетку или зажать и перетащить; если отпустить его за пределами плана, он уберётся. Долгое нажатие на пустую клетку подскажет, что в ней стоит.</li>
   </ul>
   <button class="btn wide" id="resetBtn">Начать дело заново</button>
 </section>
@@ -687,7 +690,7 @@ function renderBoard(){
     const who = p!==null ? c.people[p].name : '';
     h += `<button class="cell${b?' blocked':''}${dim?' dim':''}" data-r="${r}" data-k="${k}" aria-label="${COLS[k]}${r+1}, ${esc(c.rooms[room].name)}${t?', '+NAMES[t]:''}${who?', '+esc(who):''}">`
       + (mk && p===null?'<span class="mark">✕</span>':'')
-      + (p!==null?`<span class="tok${bad.has(p)?' bad':''}" style="--pc:${PCOL[p]}">${esc(c.people[p].name.split(' ').pop()[0])}</span>`:'')
+      + (p!==null?`<span class="tok${bad.has(p)?' bad':''}${sel===p?' sel':''}" style="--pc:${PCOL[p]}">${esc(c.people[p].name.split(' ').pop()[0])}</span>`:'')
       + '</button>';
   }
   const floorOf = room => FLOOR_K[c.rooms[room].name+'|'+c.id] || FLOOR[c.rooms[room].name] || 'oak';
@@ -738,11 +741,12 @@ function render(){
   renderTabs(); renderBoard(); renderPeople(); renderStrip(); renderFocus(); updateTG();
   $('timer').textContent = fmt(S.t);
 }
-function place(p, r, k){
+function place(p, r, k, swap){
   const c = C();
   if (blocked(c,r,k)) { toast('Здесь мебель — встать нельзя'); buzz('err'); return; }
   snap();
-  const other = whoAt(r,k); if (other!==null && other!==p) delete S.pos[other];
+  const other = whoAt(r,k), from = S.pos[p];
+  if (other!==null && other!==p) { if (swap && from) S.pos[other] = from; else delete S.pos[other]; }
   S.pos[p] = [r,k]; S.marks = S.marks.filter(x=>x!==r*6+k);
   buzz(); sel = null; save(); render(); checkFull();
 }
@@ -788,8 +792,8 @@ $('plan').addEventListener('click', e=>{
   if (S.solved) { toast('Дело уже раскрыто. «Сначала» — сыграть заново'); return; }
   const r = +b.dataset.r, k = +b.dataset.k, here = whoAt(r,k);
   if (markMode) { if (here!==null||blocked(C(),r,k)) return; snap(); const id=r*6+k; S.marks = S.marks.includes(id)?S.marks.filter(x=>x!==id):[...S.marks,id]; buzz(); save(); renderBoard(); return; }
+  if (here!==null) { sel = sel===here ? null : here; markMode = false; buzz(); render(); return; }
   if (sel!==null) return place(sel, r, k);
-  if (here!==null) { snap(); delete S.pos[here]; sel = null; buzz(); save(); render(); toast(`${short(C().people[here])} убран(а) с плана`); return; }
   cellInfo(r,k);
 });
 $('markBtn').onclick = ()=>{ markMode = !markMode; sel = null; render(); toast(markMode?'Пометки: нажимайте на клетки, где никого быть не может':'Пометки выключены'); };
@@ -836,12 +840,12 @@ function renderStrip(){
 function renderFocus(){
   const c = C();
   if (markMode) { $('focus').innerHTML = '<p class="empty"><b>Режим пометок.</b> Ставьте ✕ в клетки, где никого быть не может. Нажмите «Пометки» ещё раз, чтобы выйти.</p>'; return; }
-  if (sel===null) { $('focus').innerHTML = `<p class="empty">${S.solved?'Дело раскрыто. «?» → «Начать дело заново», чтобы сыграть ещё раз.':'Выберите человека на ленте и нажмите на клетку — или перетащите портрет на план.'}</p>`; return; }
+  if (sel===null) { $('focus').innerHTML = `<p class="empty">${S.solved?'Дело раскрыто. «?» → «Начать дело заново», чтобы сыграть ещё раз.':'Выберите человека и нажмите на клетку — или перетащите портрет на план. Поставленного можно выделить нажатием или перетащить.'}</p>`; return; }
   const p = c.people[sel], at = S.pos[sel];
-  $('focus').innerHTML = `<div class="fh"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${sel===0?'жертва · ':''}${esc(p.role)}</small><span class="where${at?' on':''}">${at?COLS[at[1]]+(at[0]+1):'не на плане'}</span></div>
+  $('focus').innerHTML = `<div class="fh"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${sel===0?'жертва · ':''}${esc(p.role)}</small><span class="where${at?' on':''}">${at?COLS[at[1]]+(at[0]+1):'не на плане'}</span>${at?'<button class="rm" id="rmBtn">Убрать</button>':''}</div>
     <ul class="cl">${p.clues.map((q,j)=>`<li class="${S.struck[sel+'-'+j]?'x':''}"><span class="sb" data-c="${sel}-${j}" role="checkbox" aria-checked="${!!S.struck[sel+'-'+j]}" aria-label="Отметить показание">${S.struck[sel+'-'+j]?'✓':''}</span><span>${esc(short(p)+' '+q.t)}${q.o?` <span class="chip">${ico(q.o,'ic')}</span>`:''}</span></li>`).join('')}</ul>`;
 }
-$('focus').addEventListener('click', e=>{ const li = e.target.closest('.sb[data-c]'); if (li) { const key = li.dataset.c; S.struck[key] = !S.struck[key]; save(); renderFocus(); renderPeople(); } });
+$('focus').addEventListener('click', e=>{ if (e.target.closest('#rmBtn') && sel!==null && S.pos[sel]) { snap(); const who = sel; delete S.pos[who]; sel = null; buzz(); save(); render(); toast(`${short(C().people[who])}: убран(а) с плана`); return; } const li = e.target.closest('.sb[data-c]'); if (li) { const key = li.dataset.c; S.struck[key] = !S.struck[key]; save(); renderFocus(); renderPeople(); } });
 
 /* drawers */
 function openD(id){ closeD(true); openId = id; $(id).classList.add('open'); $('scrim').classList.add('on'); updateTG(); }
@@ -890,8 +894,9 @@ $('strip').addEventListener('pointerdown', e=>{ const b = e.target.closest('.m')
 $('plan').addEventListener('pointerdown', e=>{
   const cell = e.target.closest('.cell'); if (!cell) return;
   const r = +cell.dataset.r, k = +cell.dataset.k, here = whoAt(r,k);
-  if (here!==null && e.target.closest('.tok')) startPress(e, here, true);
-  clearTimeout(lp); lp = setTimeout(()=>{ if (!drag || !drag.on) { cellInfo(r,k); suppress = true; drag = null; buzz(); } }, 480);
+  clearTimeout(lp);
+  if (here!==null) { startPress(e, here, true); return; }
+  lp = setTimeout(()=>{ if (!drag || !drag.on) { cellInfo(r,k); suppress = true; drag = null; buzz(); } }, 480);
 });
 window.addEventListener('pointermove', e=>{
   if (!drag) return;
@@ -915,7 +920,7 @@ window.addEventListener('pointerup', e=>{
   if (d.on) {
     $('ghost').classList.remove('on'); clearOver(); suppress = true; setTimeout(()=>suppress=false, 60);
     const c = cellAt(e.clientX, e.clientY-30);
-    if (c) place(d.p, +c.dataset.r, +c.dataset.k);
+    if (c) place(d.p, +c.dataset.r, +c.dataset.k, d.fromBoard);
     else if (d.fromBoard) { snap(); delete S.pos[d.p]; sel = null; save(); render(); toast('Убрано с плана'); }
     else render();
     return;
