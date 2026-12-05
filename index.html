@@ -299,6 +299,41 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
 .glowbox{box-shadow:0 0 0 3px #f0c25a,0 0 16px rgba(240,194,90,.7)!important;animation:gb 1.4s ease-in-out infinite}
 @keyframes gb{50%{box-shadow:0 0 0 3px rgba(240,194,90,.4),0 0 4px rgba(240,194,90,.2)!important}}
 .coach .stepi{width:20px;height:20px;vertical-align:-5px}
+
+/* ===== phones: one screen, no page scroll ===== */
+@media(max-width:879px){
+  html,body{height:var(--vh,100vh);overflow:hidden;overscroll-behavior:none}
+  .wrap{height:var(--vh,100vh);box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:0!important;overflow:hidden}
+  .bar,.coach{flex:none}
+  .coach{margin:2px 0 6px!important}
+  .main{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;gap:8px!important;margin-top:4px!important}
+  .playcol{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+  .playcol .board,.tutmode .playcol .board{width:var(--bw,100%)!important;max-width:100%;margin:0 auto;flex:none}
+  .side{flex:none;display:flex!important;flex-direction:column;gap:8px!important}
+  .dock{position:static!important}
+  .tutmode.tut-notools .dock{display:none}
+}
+.card{max-height:calc(var(--vh,100vh) - 24px);overflow:auto;overscroll-behavior:contain}
+.tutmode #hintBtn{opacity:.4}
+/* player's cross marks: a calm dimmed cell with a clear badge */
+.mark{inset:3px!important;border-radius:8px;background:rgba(58,38,24,.40);font-size:0!important;text-shadow:none!important;z-index:2}
+.mark::before{content:"";width:46%;max-width:26px;aspect-ratio:1;border-radius:50%;background:#fbf4e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 6l8 8M14 6l-8 8' stroke='%23a63a3a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/70% no-repeat;box-shadow:0 1px 3px rgba(0,0,0,.45),0 0 0 1.5px #3a2618}
+/* "look here" arrow for the tutorial */
+.harrow{position:fixed;left:0;top:0;width:34px;height:44px;margin:-44px 0 0 -17px;z-index:70;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+
+@media(max-width:879px){
+  .coach{height:auto!important;min-height:158px}
+  .tutmode.tut-notools .wrap{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+}
+@media(max-width:879px) and (max-height:720px){
+  .coach{min-height:128px}.coach .cbody,.coach p{font-size:14px!important;line-height:1.35!important}
+  .tutmode .focus{height:62px!important}
+}
+.toast{pointer-events:none}
+.tutmode.tut-nocheck .checkbtn{display:none}
+.tutmode.tut-nofocus .focus{display:none}
+@media(max-width:879px){.tutmode:not(.tut-notools) .coach{min-height:0}}
+.tut-notools .toast{bottom:calc(18px + env(safe-area-inset-bottom))!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -795,6 +830,7 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
 <div class="ghost" id="ghost" aria-hidden="true"></div>
 <div class="hring" id="hring" hidden aria-hidden="true"></div>
 <div class="hghost" id="hghost" hidden aria-hidden="true"></div>
+<div class="harrow" id="harrow" hidden aria-hidden="true"><svg viewBox="0 0 34 44" width="34" height="44"><path d="M11 3h12v20h8L17 41 3 23h8z" fill="#f0c25a" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="hand" id="hand" hidden aria-hidden="true"><svg viewBox="0 0 64 72" width="54" height="61"><g stroke="#3a2618" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M20 38V10a5 5 0 0 1 10 0v22" fill="#fff8ec"/><path d="M30 30v-4a5 5 0 0 1 10 0v6M40 32v-2a5 5 0 0 1 10 0v6M50 36v-1a4.5 4.5 0 0 1 9 0v13c0 12-8 20-20 20h-4c-9 0-14-5-18-12l-8-13a5 5 0 0 1 8-6l3 4" fill="#fff8ec"/><path d="M30 30v8M40 32v7M50 36v6" fill="none"/></g><path d="M23 12v14" stroke="#e8d9c0" stroke-width="2.4" stroke-linecap="round"/></svg></div>
 
 <script>
@@ -992,6 +1028,7 @@ $('markBtn').onclick = ()=>{ markMode = !markMode; sel = null; render(); toast(m
 $('undoBtn').onclick = ()=>{ const h = S.hist.pop(); if (!h) return toast('Нечего отменять'); const o = JSON.parse(h); S.pos=o.pos; S.marks=o.marks; save(); render(); };
 $('resetBtn').onclick = ()=>{ closeD(); if (S.solved) { S = fresh(); S.seen = true; sel=null; save(); render(); startTimer(); toast('Новая попытка — время пошло заново'); return; } snap(); S.pos={}; S.marks=[]; S.struck={}; S.stage='place'; sel=null; save(); render(); toast('Поле очищено — можно отменить'); };
 $('hintBtn').onclick = ()=>{
+  if (tut) return toast('Подсказки появятся в настоящих делах');
   const c = C(); if (S.solved) return;
   const wrong = c.people.map((p,i)=>i).filter(i=>!(S.pos[i] && S.pos[i][0]===c.people[i].pos[0] && S.pos[i][1]===c.people[i].pos[1]));
   if (!wrong.length) return;
@@ -1024,7 +1061,7 @@ const TSTEPS = [
   {t:'Добро пожаловать!', p:'Восстановите, кто где был в момент убийства, — и станет ясно, кто убийца. Покажу на маленьком деле.', next:true, hand:{tap:'#tutNext'}},
   {t:'Координаты', p:'Буквы сверху — столбцы, цифры слева — ряды. Клетка B1 — это столбец B, ряд 1.', next:true, hl:['#colh','#rowh'], marks:[[0,1,'yes','B1']], hand:{tap:'#tutNext'}},
   {t:'Выберите человека', p:'Внизу — подозреваемые. Нажмите на Веру.', hand:{tap:'.m[data-p="2"]'}, done:()=>sel===2},
-  {t:'Где показания', p:'Показания выбранного человека — в карточке под портретами. Сейчас там: «Вера сидела на стуле».', next:true, box:['#focus'], hand:{tap:'#focus'}},
+  {t:'Где показания', p:'Показания выбранного человека — в карточке под портретами. Сейчас там: «Вера сидела на стуле».', next:true, box:['#focus'], hand:{look:'#focus'}},
   {t:'Поставьте Веру', p:'Подсвечены клетки, куда Веру вообще можно поставить. Нажмите на клетку со стулом.', hand:{tap:'.cell[data-r="3"][data-k="2"]'}, marks:[[3,2,'yes','']], wait:2, done:()=>at(2)},
   {t:'Отмечайте учтённое', p:'Нажмите на кружок у показания — оно побледнеет. Так проще не запутаться, когда показаний много.', enter:()=>{ sel = 2; }, box:['#focus'], hand:{tap:'.sb[data-c="2-0"]'}, done:()=>!!S.struck['2-0']},
   {t:'Правила плана', p:'Один человек на ряд и столбец. На шкаф, буфет и плиту встать нельзя, а на предметы со значком <svg class="stepi" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-step"/></svg> — можно.', enter:()=>{ sel = null; }, next:true, marks:[[0,0,'no','✕'],[0,3,'no','✕'],[1,3,'no','✕']], hand:{tap:'#tutNext'}},
@@ -1034,8 +1071,9 @@ const TSTEPS = [
   {t:'Перетаскивание', p:'Людей можно и перетаскивать. Перетащите портрет Глеба обратно на D3.', hand:{drag:['.m[data-p="3"]','.cell[data-r="2"][data-k="3"]']}, marks:[[2,3,'yes','']], wait:3, done:()=>at(3)},
   {t:'Показание профессора', p:'Нажмите на профессора Карпова, чтобы увидеть его показание.', enter:()=>{ sel = null; }, hand:{tap:'.m[data-p="0"]'}, done:()=>sel===0},
   {t:'Ряд 1', p:'Профессор был в ряду 1. В A1 шкаф, C1 — столбец Веры, в D1 буфет. Остаётся B1.', hand:{tap:'.cell[data-r="0"][data-k="1"]'}, marks:[[0,0,'no','✕'],[0,2,'no','✕'],[0,3,'no','✕'],[0,1,'yes','']], wait:0, done:()=>at(0)},
+  {t:'Инструменты', p:'«Пометки» ставят ✕ там, где никого быть не может. «Показания» и «Предметы» — полные списки. Подсказки — только в настоящих делах.', tools:true, next:true, box:['.tools'], hand:{look:'#markBtn'}},
   {t:'Теперь сами', p:'Нажмите на Нину, прочитайте её показание и найдите её клетку без подсказки.', wait:1, done:()=>at(1)},
-  {t:'Проверьте версию', p:'Все на местах — нажмите «Проверить версию».', hand:{tap:'#checkBtn'}, done:()=>S.solved},
+  {t:'Проверьте версию', p:'Все на местах — нажмите «Проверить версию».', hand:{tap:'#checkBtn'}, check:true, done:()=>S.solved},
 ];
 function whyWrong(p){
   const c = C(), [r,k] = S.pos[p];
@@ -1059,7 +1097,7 @@ function startTutorial(){
 }
 function endTut(mark){
   if (mark) { try { localStorage.setItem('sledoku:tutorial','done'); } catch(e){} }
-  tut = null; CUR = null; $('coach').hidden = true; document.body.classList.remove('tutmode'); hand(null);
+  tut = null; CUR = null; $('coach').hidden = true; document.body.classList.remove('tutmode','tut-notools','tut-nocheck','tut-nofocus'); hand(null);
   document.querySelectorAll('.glow,.glowbox').forEach(x=>{x.classList.remove('glow');x.classList.remove('glowbox');});
 }
 function tutStep(){
@@ -1067,6 +1105,9 @@ function tutStep(){
   if (!tut) { hand(null); return; }
   let st = TSTEPS[tut.i];
   while (st && st.done && st.done()) { tut.i++; tut.flash = Date.now(); buzz('ok'); st = TSTEPS[tut.i]; if (st && st.enter) { st.enter(); setTimeout(render, 0); } }
+  document.body.classList.toggle('tut-notools', !TSTEPS.slice(0, tut.i+1).some(x=>x.tools));
+  document.body.classList.toggle('tut-nofocus', !!(TSTEPS[tut.i] && TSTEPS[tut.i].tools));
+  document.body.classList.toggle('tut-nocheck', !(TSTEPS[tut.i] && TSTEPS[tut.i].check));
   document.querySelectorAll('.glow').forEach(x=>x.classList.remove('glow'));
   if (!st || S.solved) { $('coach').hidden = true; hand(null); document.querySelectorAll('.glowbox').forEach(x=>x.classList.remove('glowbox')); return; }
   const wrong = st.wait!=null && S.pos[st.wait] && !at(st.wait);
@@ -1083,7 +1124,7 @@ function tutStep(){
   $('plan').querySelectorAll('.tmark').forEach(x=>x.remove());
   const u = 100/NN();
   (st.marks||[]).forEach(([r,k,kind,txt])=>{ if (kind==='yes' && whoAt(r,k)!==null) return; const m = document.createElement('div'); m.className = 'tmark '+kind; m.textContent = txt; m.style.cssText = `left:calc(${k*u}% + 4px);top:calc(${r*u}% + 4px);width:calc(${u}% - 8px);height:calc(${u}% - 8px)`; $('plan').appendChild(m); });
-  const tgt = st.hand && (st.hand.tap || st.hand.dbl || st.hand.drag[1]);
+  const tgt = st.hand && (st.hand.tap || st.hand.dbl || st.hand.look || st.hand.drag[1]);
   const el = tgt && document.querySelector(tgt);
   if (fresh && el && tut.i>1) { const r = el.getBoundingClientRect(), d = document.querySelector('.dock'), dr = d && d.getBoundingClientRect(); const bottom = (d && getComputedStyle(d).position==='sticky' && el.closest('.dock')===null) ? dr.top : innerHeight; if (r.top < 0 || r.bottom > bottom - 6) scrollBy({top: r.top < 0 ? r.top - 12 : r.bottom - bottom + 16, behavior:'smooth'}); }
   clearTimeout(tut.ht); tut.ht = setTimeout(()=>hand(st.hand || null), fresh ? 380 : 60);
@@ -1096,7 +1137,17 @@ function center(q){ const el = document.querySelector(q); if (!el) return null; 
 function hand(spec){
   const h = $('hand'), g = $('hghost'), ring = $('hring');
   handAnim.forEach(a=>a.cancel()); handAnim = [];
-  if (!spec || (drag && drag.on) || document.body.classList.contains('dragging')) { h.hidden = g.hidden = ring.hidden = true; return; }
+  const ar = $('harrow'); ar.hidden = true;
+  if (!spec || openId || $('sheet').classList.contains('on') || (drag && drag.on) || document.body.classList.contains('dragging')) { h.hidden = g.hidden = ring.hidden = true; return; }
+  if (spec.look) {
+    h.hidden = g.hidden = ring.hidden = true;
+    const el = document.querySelector(spec.look); if (!el) return;
+    const r = el.getBoundingClientRect(), x = r.right - Math.min(56, r.width/4), y = r.top - 2;
+    ar.hidden = false; ar.style.transform = `translate(${x}px,${y}px)`;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      handAnim.push(ar.animate([{transform:`translate(${x}px,${y-14}px)`},{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x}px,${y-14}px)`}], {duration:1600, iterations:Infinity, easing:'ease-in-out'}));
+    return;
+  }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const T = (x,y,s=1) => `translate(${x}px,${y}px) scale(${s})`;
   h.hidden = false; g.hidden = true; ring.hidden = true;
@@ -1131,6 +1182,18 @@ function hand(spec){
 let handRaf = 0;
 const rehand = ()=>{ if (!tut) return; cancelAnimationFrame(handRaf); handRaf = requestAnimationFrame(()=>{ const st = TSTEPS[tut.i]; hand(st && !S.solved ? st.hand || null : null); }); };
 window.addEventListener('scroll', rehand, {passive:true}); window.addEventListener('resize', rehand);
+/* phones: the board takes whatever height is left, so the page never scrolls */
+function fitBoard(){
+  const pc = document.querySelector('.playcol'), b = pc && pc.querySelector('.board'); if (!b) return;
+  if (innerWidth >= 880) { b.style.removeProperty('--bw'); return; }
+  const W = pc.clientWidth, H = pc.clientHeight; if (!H || !W) return;
+  const extra = b.offsetHeight - b.offsetWidth;
+  const w = Math.floor(Math.max(150, Math.min(W, H - extra)));
+  if (Math.abs((parseFloat(b.style.getPropertyValue('--bw'))||0) - w) > 1) b.style.setProperty('--bw', w+'px');
+  if (tut) rehand();
+}
+try { new ResizeObserver(fitBoard).observe(document.querySelector('.playcol')); } catch(e){}
+addEventListener('resize', fitBoard);
 $('coach').addEventListener('click', e=>{
   if (e.target.closest('#tutSkip')) { endTut(true); open(0); return; }
   if (e.target.closest('#tutNext')) { tut.i++; const st = TSTEPS[tut.i]; if (st && st.enter) st.enter(); render(); }
@@ -1171,8 +1234,8 @@ function renderFocus(){
 $('focus').addEventListener('click', e=>{ if (e.target.closest('#rmBtn') && sel!==null && S.pos[sel]) { removeP(sel); return; } const li = e.target.closest('.sb[data-c]'); if (li) { const key = li.dataset.c; S.struck[key] = !S.struck[key]; save(); renderFocus(); renderPeople(); if (tut) tutStep(); } });
 
 /* drawers */
-function openD(id){ closeD(true); openId = id; $(id).classList.add('open'); $('scrim').classList.add('on'); updateTG(); }
-function closeD(silent){ if (openId) $(openId).classList.remove('open'); openId = null; $('scrim').classList.remove('on'); if (!silent) updateTG(); }
+function openD(id){ closeD(true); openId = id; $(id).classList.add('open'); $('scrim').classList.add('on'); updateTG(); rehand(); }
+function closeD(silent){ if (openId) $(openId).classList.remove('open'); openId = null; $('scrim').classList.remove('on'); if (!silent) updateTG(); if (typeof rehand==='function') rehand(); }
 $('scrim').onclick = ()=>closeD();
 document.addEventListener('click', e=>{ if (e.target.closest('[data-close]')) closeD(); });
 $('caseBtn').onclick = ()=>openD('caseD');
@@ -1186,9 +1249,7 @@ function updateTG(){
   try {
     if (openId) { TG.BackButton.show(); } else { TG.BackButton.hide(); }
     const mb = TG.MainButton, sheetOn = $('sheet').classList.contains('on');
-    if (!S.solved && allPlaced() && !sheetOn && !openId && !tut) { mb.setText('Проверить версию'); mb.show(); }
-    else if (S.solved && !sheetOn && !openId && !tut) { mb.setText('Следующее дело'); mb.show(); }
-    else mb.hide();
+    mb.hide();
   } catch(e){}
 }
 if (TG) { try {
