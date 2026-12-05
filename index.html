@@ -271,7 +271,7 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
 /* 8. tutorial coach: fixed height, quieter skip, marked cells */
 .coach{min-height:0!important;height:158px}
 .coach #tutSkip{text-decoration:none!important;opacity:.75;font-weight:600!important;font-size:13px!important}
-.tmark{position:absolute;z-index:6;pointer-events:none;border-radius:8px;display:grid;place-items:center;font:800 13px Manrope,sans-serif}
+.tmark{position:absolute;z-index:3;pointer-events:none;border-radius:8px;display:grid;place-items:center;font:800 13px Manrope,sans-serif}
 .tmark.no{background:rgba(160,40,40,.28);box-shadow:inset 0 0 0 2px rgba(200,60,60,.9);color:#fff;text-shadow:0 1px 2px #000}
 .tmark.yes{box-shadow:inset 0 0 0 3px #f0c25a,0 0 12px rgba(240,194,90,.8);animation:tm 1.2s ease-in-out infinite}
 @keyframes tm{50%{box-shadow:inset 0 0 0 3px rgba(240,194,90,.35),0 0 4px rgba(240,194,90,.3)}}
@@ -285,6 +285,20 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
   .tool{min-height:46px!important;padding:4px 2px!important}.tool svg{width:20px;height:20px}
   .coach{height:138px}
 }
+
+/* dock: always reachable without scrolling on phones */
+.dock{display:grid;gap:8px}
+@media(max-width:879px){
+  .dock{position:sticky;bottom:0;z-index:25;margin:0 calc(-1 * max(10px,env(safe-area-inset-right))) 0 calc(-1 * max(10px,env(safe-area-inset-left)));padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:var(--bg);box-shadow:0 -10px 14px -12px rgba(0,0,0,.35)}
+  .wrap{padding-bottom:0!important}
+  .playcol .board{width:min(100%, max(270px, calc(var(--vh,100vh) - 365px)));margin:0 auto}
+  .tutmode .playcol .board{width:min(100%, 330px, max(250px, calc(var(--vh,100vh) - 540px)))}
+}
+.toast{z-index:40!important;bottom:calc(132px + env(safe-area-inset-bottom))!important}
+@media(min-width:880px){.toast{bottom:24px!important}}
+.glowbox{box-shadow:0 0 0 3px #f0c25a,0 0 16px rgba(240,194,90,.7)!important;animation:gb 1.4s ease-in-out infinite}
+@keyframes gb{50%{box-shadow:0 0 0 3px rgba(240,194,90,.4),0 0 4px rgba(240,194,90,.2)!important}}
+.coach .stepi{width:20px;height:20px;vertical-align:-5px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -736,6 +750,7 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
     <aside class="side">
       <div class="strip" id="strip" aria-label="Подозреваемые"></div>
       <div class="focus" id="focus" aria-live="polite"></div>
+      <div class="dock">
       <button class="checkbtn" id="checkBtn">Проверить версию</button>
       <nav class="tools" aria-label="Действия">
         <button class="tool" id="markBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><small>Пометки</small></button>
@@ -744,6 +759,7 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
         <button class="tool mob" id="allBtn"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><small>Показания</small></button>
         <button class="tool mob" id="legBtn"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><small>Предметы</small></button>
       </nav>
+      </div>
       <section class="drawer" id="allD" aria-label="Все показания"><div class="dh"><h2>Все показания</h2><button class="x" data-close aria-label="Закрыть">✕</button></div><div class="ppl" id="ppl"></div></section>
       <section class="drawer" id="legD" aria-label="Обозначения"><div class="dh"><h2>Предметы на плане</h2><button class="x" data-close aria-label="Закрыть">✕</button></div><div class="legend" id="legend"></div></section>
     </aside>
@@ -801,6 +817,8 @@ const silentLi = p => `<li class="silent">${esc(p.name.split(' ').pop())} мол
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const TG = window.Telegram && window.Telegram.WebApp;
 if (TG) { try { TG.ready(); TG.expand(); TG.disableVerticalSwipes && TG.disableVerticalSwipes(); if (TG.colorScheme) document.documentElement.dataset.theme = TG.colorScheme; const bg = TG.colorScheme==='dark' ? '#1c1510' : '#efe3cc'; TG.setHeaderColor && TG.setHeaderColor(bg); TG.setBackgroundColor && TG.setBackgroundColor(bg); TG.setBottomBarColor && TG.setBottomBarColor(bg); } catch(e){} }
+const setVH = () => document.documentElement.style.setProperty('--vh', ((TG && TG.viewportStableHeight) || innerHeight) + 'px');
+setVH(); addEventListener('resize', setVH); try { TG && TG.onEvent && TG.onEvent('viewportChanged', setVH); } catch(e){}
 const buzz = t => { try { TG && TG.HapticFeedback && (t==='err'?TG.HapticFeedback.notificationOccurred('error'):t==='ok'?TG.HapticFeedback.notificationOccurred('success'):TG.HapticFeedback.selectionChanged()); } catch(e){} };
 
 let ci = 0, S, sel = null, markMode = false, tick = null, CUR = null, tut = null, lastTap = null;
@@ -962,9 +980,10 @@ $('plan').addEventListener('click', e=>{
   if (markMode) { if (here!==null||blocked(C(),r,k)) return; snap(); const id=r*NN()+k; S.marks = S.marks.includes(id)?S.marks.filter(x=>x!==id):[...S.marks,id]; buzz(); save(); renderBoard(); return; }
   if (here!==null) {
     const now = Date.now();
-    if (lastTap && lastTap.p===here && now-lastTap.t < 380) { lastTap = null; removeP(here); return; }
-    lastTap = {p:here, t:now};
-    sel = sel===here ? null : here; markMode = false; buzz(); render(); return;
+    if (lastTap && lastTap.p===here && now-lastTap.t < 380) { clearTimeout(lastTap.timer); lastTap = null; removeP(here); return; }
+    const was = sel;
+    lastTap = {p:here, t:now, timer: setTimeout(()=>{ sel = was===here ? null : here; markMode = false; buzz(); render(); }, 300)};
+    return;
   }
   if (sel!==null) return place(sel, r, k);
   cellInfo(r,k);
@@ -1005,16 +1024,31 @@ const TSTEPS = [
   {t:'Добро пожаловать!', p:'Восстановите, кто где был в момент убийства, — и станет ясно, кто убийца. Покажу на маленьком деле.', next:true, hand:{tap:'#tutNext'}},
   {t:'Координаты', p:'Буквы сверху — столбцы, цифры слева — ряды. Клетка B1 — это столбец B, ряд 1.', next:true, hl:['#colh','#rowh'], marks:[[0,1,'yes','B1']], hand:{tap:'#tutNext'}},
   {t:'Выберите человека', p:'Внизу — подозреваемые. Нажмите на Веру.', hand:{tap:'.m[data-p="2"]'}, done:()=>sel===2},
-  {t:'Показание', p:'Вера сидела на стуле. Подсвечены клетки, куда её можно поставить, — нажмите на стул.', hand:{tap:'.cell[data-r="3"][data-k="2"]'}, marks:[[3,2,'yes','']], wait:2, done:()=>at(2)},
-  {t:'Отмечайте учтённое', p:'Нажмите на кружок у показания — оно побледнеет. Так проще не запутаться, когда показаний много.', enter:()=>{ sel = 2; }, hand:{tap:'.sb[data-c="2-0"]'}, done:()=>!!S.struck['2-0']},
-  {t:'Правила плана', p:'Один человек на ряд и столбец. На шкаф, буфет и плиту встать нельзя, на предметы со значком следа — можно.', enter:()=>{ sel = null; }, next:true, marks:[[0,0,'no','✕'],[0,3,'no','✕'],[1,3,'no','✕']], hand:{tap:'#tutNext'}},
-  {t:'«Рядом»', p:'Глеб был рядом с плитой — в соседней клетке той же комнаты. Над плитой буфет, C2 — столбец Веры. Остаётся D3: перетащите туда Глеба.', hand:{drag:['.m[data-p="3"]','.cell[data-r="2"][data-k="3"]']}, marks:[[0,3,'no','✕'],[1,2,'no','✕'],[2,3,'yes','']], wait:3, done:()=>at(3)},
+  {t:'Где показания', p:'Показания выбранного человека — в карточке под портретами. Сейчас там: «Вера сидела на стуле».', next:true, box:['#focus'], hand:{tap:'#focus'}},
+  {t:'Поставьте Веру', p:'Подсвечены клетки, куда Веру вообще можно поставить. Нажмите на клетку со стулом.', hand:{tap:'.cell[data-r="3"][data-k="2"]'}, marks:[[3,2,'yes','']], wait:2, done:()=>at(2)},
+  {t:'Отмечайте учтённое', p:'Нажмите на кружок у показания — оно побледнеет. Так проще не запутаться, когда показаний много.', enter:()=>{ sel = 2; }, box:['#focus'], hand:{tap:'.sb[data-c="2-0"]'}, done:()=>!!S.struck['2-0']},
+  {t:'Правила плана', p:'Один человек на ряд и столбец. На шкаф, буфет и плиту встать нельзя, а на предметы со значком <svg class="stepi" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-step"/></svg> — можно.', enter:()=>{ sel = null; }, next:true, marks:[[0,0,'no','✕'],[0,3,'no','✕'],[1,3,'no','✕']], hand:{tap:'#tutNext'}},
+  {t:'Показание Глеба', p:'Теперь Глеб. Нажмите на него, чтобы увидеть его показание.', hand:{tap:'.m[data-p="3"]'}, done:()=>sel===3},
+  {t:'«Рядом»', p:'Глеб был рядом с плитой — в соседней клетке той же комнаты. Над плитой буфет, C2 — столбец Веры. Остаётся D3: нажмите на неё.', hand:{tap:'.cell[data-r="2"][data-k="3"]'}, marks:[[0,3,'no','✕'],[1,2,'no','✕'],[2,3,'yes','']], wait:3, done:()=>at(3)},
   {t:'Двойной тап', p:'Дважды быстро нажмите на Глеба — так человек убирается с плана.', hand:{dbl:'.cell[data-r="2"][data-k="3"]'}, done:()=>!S.pos[3]},
-  {t:'Верните Глеба', p:'Поставьте Глеба обратно на D3. Стоящего на плане человека тоже можно перетаскивать.', hand:{drag:['.m[data-p="3"]','.cell[data-r="2"][data-k="3"]']}, marks:[[2,3,'yes','']], wait:3, done:()=>at(3)},
-  {t:'Ряд 1', p:'Профессор был в ряду 1. В A1 шкаф, в D1 буфет, C1 — столбец Веры. Остаётся B1.', hand:{drag:['.m[data-p="0"]','.cell[data-r="0"][data-k="1"]']}, marks:[[0,0,'no','✕'],[0,3,'no','✕'],[0,2,'no','✕'],[0,1,'yes','']], wait:0, done:()=>at(0)},
-  {t:'Теперь сами', p:'Нина была в гостиной. Найдите её клетку без подсказки.', wait:1, done:()=>at(1)},
+  {t:'Перетаскивание', p:'Людей можно и перетаскивать. Перетащите портрет Глеба обратно на D3.', hand:{drag:['.m[data-p="3"]','.cell[data-r="2"][data-k="3"]']}, marks:[[2,3,'yes','']], wait:3, done:()=>at(3)},
+  {t:'Показание профессора', p:'Нажмите на профессора Карпова, чтобы увидеть его показание.', enter:()=>{ sel = null; }, hand:{tap:'.m[data-p="0"]'}, done:()=>sel===0},
+  {t:'Ряд 1', p:'Профессор был в ряду 1. В A1 шкаф, C1 — столбец Веры, в D1 буфет. Остаётся B1.', hand:{tap:'.cell[data-r="0"][data-k="1"]'}, marks:[[0,0,'no','✕'],[0,2,'no','✕'],[0,3,'no','✕'],[0,1,'yes','']], wait:0, done:()=>at(0)},
+  {t:'Теперь сами', p:'Нажмите на Нину, прочитайте её показание и найдите её клетку без подсказки.', wait:1, done:()=>at(1)},
   {t:'Проверьте версию', p:'Все на местах — нажмите «Проверить версию».', hand:{tap:'#checkBtn'}, done:()=>S.solved},
 ];
+function whyWrong(p){
+  const c = C(), [r,k] = S.pos[p];
+  for (const [q,v] of Object.entries(S.pos)) { if (+q===p) continue;
+    if (v[0]===r) return `В ряду ${r+1} уже стоит ${short(c.people[+q])} — в одном ряду может быть только один человек.`;
+    if (v[1]===k) return `В столбце ${COLS[k]} уже стоит ${short(c.people[+q])} — в одном столбце может быть только один человек.`; }
+  const room = c.rooms[c.grid[r][k]].name;
+  if (p===2 && c.objects[r+','+k]!=='chair') return 'Вера сидела на стуле, а в этой клетке стула нет.';
+  if (p===3) { const near = [[r-1,k],[r+1,k],[r,k-1],[r,k+1]].some(([a,b])=>a>=0&&b>=0&&a<NN()&&b<NN()&&c.grid[a][b]===c.grid[r][k]&&c.objects[a+','+b]==='stove'); if (!near) return 'Глеб был рядом с плитой, а эта клетка не соседняя с ней в той же комнате.'; }
+  if (p===0 && r!==0) return `Профессор был в ряду 1, а это ряд ${r+1}.`;
+  if (p===1 && c.grid[r][k]!=='a') return `Нина была в гостиной, а эта клетка — ${room.toLowerCase()}.`;
+  return 'Это не та клетка.';
+}
 function tutDone(){ try { return localStorage.getItem('sledoku:tutorial') === 'done'; } catch(e){ return true; } }
 function startTutorial(){
   if (S) save();
@@ -1026,7 +1060,7 @@ function startTutorial(){
 function endTut(mark){
   if (mark) { try { localStorage.setItem('sledoku:tutorial','done'); } catch(e){} }
   tut = null; CUR = null; $('coach').hidden = true; document.body.classList.remove('tutmode'); hand(null);
-  document.querySelectorAll('.glow').forEach(x=>x.classList.remove('glow'));
+  document.querySelectorAll('.glow,.glowbox').forEach(x=>{x.classList.remove('glow');x.classList.remove('glowbox');});
 }
 function tutStep(){
   document.body.classList.toggle('tutmode', !!tut);
@@ -1034,22 +1068,24 @@ function tutStep(){
   let st = TSTEPS[tut.i];
   while (st && st.done && st.done()) { tut.i++; tut.flash = Date.now(); buzz('ok'); st = TSTEPS[tut.i]; if (st && st.enter) { st.enter(); setTimeout(render, 0); } }
   document.querySelectorAll('.glow').forEach(x=>x.classList.remove('glow'));
-  if (!st || S.solved) { $('coach').hidden = true; hand(null); return; }
+  if (!st || S.solved) { $('coach').hidden = true; hand(null); document.querySelectorAll('.glowbox').forEach(x=>x.classList.remove('glowbox')); return; }
   const wrong = st.wait!=null && S.pos[st.wait] && !at(st.wait);
   const fresh = tut.drawn !== tut.i; tut.drawn = tut.i;
   const ok = tut.flash && Date.now() - tut.flash < 1400;
   $('coach').hidden = false;
   $('coach').innerHTML = `<div class="cbar"><i style="width:${Math.round((tut.i)/TSTEPS.length*100)}%"></i></div>
-    <div class="chead"><svg class="cico" viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="#f6e7c8" stroke="#f0c25a" stroke-width="4"/><path d="M25 25l9 9" stroke="#f0c25a" stroke-width="6" stroke-linecap="round"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg><p class="ct">${st.t}</p>${ok?'<span class="okflash">✓ Верно</span>':''}</div>
-    <div class="cbody${fresh?' in':''}"><p>${st.p}</p>${wrong?'<p class="cwrong">Это не та клетка. Перетащите человека на нужную клетку или уберите его двойным тапом.</p>':''}</div>
+    <div class="chead"><svg class="cico" viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="#f6e7c8" stroke="#f0c25a" stroke-width="4"/><path d="M25 25l9 9" stroke="#f0c25a" stroke-width="6" stroke-linecap="round"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg><p class="ct">${st.t}</p>${ok&&!wrong?'<span class="okflash">✓ Верно</span>':''}</div>
+    <div class="cbody${fresh?' in':''}"><p>${st.p}</p>${wrong?`<p class="cwrong">${whyWrong(st.wait)} Переставьте или уберите двойным тапом.</p>`:''}</div>
     <div class="cr"><span class="cstep">${tut.i+1} / ${TSTEPS.length}</span><span><button id="tutSkip">Пропустить обучение</button>${st.next?' <button class="go" id="tutNext">Дальше</button>':''}</span></div>`;
   (st.hl||[]).forEach(q=>document.querySelectorAll(q).forEach(x=>x.classList.add('glow')));
+  document.querySelectorAll('.glowbox').forEach(x=>x.classList.remove('glowbox'));
+  (st.box||[]).forEach(q=>document.querySelectorAll(q).forEach(x=>x.classList.add('glowbox')));
   $('plan').querySelectorAll('.tmark').forEach(x=>x.remove());
   const u = 100/NN();
   (st.marks||[]).forEach(([r,k,kind,txt])=>{ if (kind==='yes' && whoAt(r,k)!==null) return; const m = document.createElement('div'); m.className = 'tmark '+kind; m.textContent = txt; m.style.cssText = `left:calc(${k*u}% + 4px);top:calc(${r*u}% + 4px);width:calc(${u}% - 8px);height:calc(${u}% - 8px)`; $('plan').appendChild(m); });
   const tgt = st.hand && (st.hand.tap || st.hand.dbl || st.hand.drag[1]);
   const el = tgt && document.querySelector(tgt);
-  if (fresh && el && tut.i>1) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+  if (fresh && el && tut.i>1) { const r = el.getBoundingClientRect(), d = document.querySelector('.dock'), dr = d && d.getBoundingClientRect(); const bottom = (d && getComputedStyle(d).position==='sticky' && el.closest('.dock')===null) ? dr.top : innerHeight; if (r.top < 0 || r.bottom > bottom - 6) scrollBy({top: r.top < 0 ? r.top - 12 : r.bottom - bottom + 16, behavior:'smooth'}); }
   clearTimeout(tut.ht); tut.ht = setTimeout(()=>hand(st.hand || null), fresh ? 380 : 60);
 }
 /* animated hand that shows where to tap / what to drag */
