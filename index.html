@@ -38,8 +38,8 @@ h1{font:400 clamp(28px,7.5vw,40px)/1.05 Kurale,Georgia,serif;margin:4px 0 0;text
 .board{position:relative;margin-top:14px;background:linear-gradient(135deg,#8a5a33,#5e3a1f);border-radius:16px;padding:10px 12px 12px 6px;border:3px solid #3a2618;box-shadow:inset 0 2px 0 rgba(255,220,170,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 14px 30px -16px rgba(40,20,5,.6)}
 .gridwrap{display:grid;grid-template-columns:18px minmax(0,1fr);grid-template-rows:18px auto;gap:10px 4px}
 .colh,.rowh{display:grid;font:15px Kurale,Georgia,serif;color:#f6e2bf;text-align:center;text-shadow:0 1px 0 #2a1608}
-.colh{grid-template-columns:repeat(6,minmax(0,1fr))}.rowh{grid-template-rows:repeat(6,minmax(0,1fr));align-items:center}
-.plan{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:1}
+.colh{grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}.rowh{grid-template-rows:repeat(var(--n,6),minmax(0,1fr));align-items:center}
+.plan{position:relative;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));grid-template-rows:repeat(var(--n,6),minmax(0,1fr));aspect-ratio:1}
 .cell{position:relative;z-index:1;border:0;padding:0;background:transparent;display:grid;place-items:center;touch-action:manipulation}
 .cell.dim::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(15,17,22,.12) 0 5px,rgba(15,17,22,.38) 5px 7px);pointer-events:none}
 .floor{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;border-radius:2px}
@@ -171,6 +171,34 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
   .drawer.modal{bottom:auto;top:50%;border-radius:20px;transform:translateY(-40%) scale(.96);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s}
   .drawer.modal.open{transform:translateY(-50%);opacity:1;pointer-events:auto}
 }
+
+/* available cells for the selected person; the rest gently dimmed */
+.cell.ok::after{content:"";position:absolute;inset:6px;border-radius:9px;background:rgba(255,224,130,.24);box-shadow:inset 0 0 0 3px rgba(240,194,90,.95),0 0 10px rgba(240,194,90,.55);pointer-events:none;z-index:4}
+.cell.dim::after{background:rgba(18,10,4,.30)!important}
+.cl li.x{text-decoration:none;opacity:.42}
+.x .sb{background:#3f7a4f!important;border-color:#3f7a4f!important;color:#fff}
+.stepi{width:18px;height:18px;vertical-align:-4px}
+.checkbtn{display:grid;place-items:center;gap:0;min-height:52px;border-radius:14px;border:2px solid #3a2618;background:light-dark(#efe3cc,#3a2c21);color:var(--mute);font:400 19px/1.1 Kurale,Georgia,serif;box-shadow:0 3px 0 #3a2618}
+.checkbtn small{font:700 12px Manrope,sans-serif;color:var(--mute)}
+.checkbtn.ready{background:var(--red);color:#fff;border-color:#3a2618}
+.checkbtn.done{background:#3f7a4f;color:#fff}.checkbtn.done small{color:#e6f2e8}
+.checkbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2618}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.ep{margin:0 0 8px!important;color:#3f7a4f!important;font-weight:800}
+/* tutorial coach */
+.coach{position:relative;margin:2px 0 8px;max-width:560px;padding:10px 12px!important;background:#3a2618;color:#fbf4e6;border-radius:16px;padding:12px 14px 12px;z-index:45;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.coach[hidden]{display:none}
+.coach .ct{font:400 17px/1.2 Kurale,Georgia,serif;margin:0 0 3px}
+.coach p{margin:0;font-size:14px;line-height:1.38;color:#f1e4cf}
+.coach #tutSkip{border:0;padding:0 4px;min-height:36px;font-weight:700;color:#cdb79a;text-decoration:underline}
+.tutmode .playcol{display:flex;justify-content:center}.tutmode .board{width:min(100%,320px)}
+.coach .cr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.coach .cstep{font-size:12px;font-weight:700;color:#cdb79a}
+.coach button{min-height:40px;border-radius:10px;padding:0 14px;font-weight:800;font-size:14px;border:1.5px solid #cdb79a;background:none;color:#fbf4e6}
+.coach button.go{background:#f0c25a;border-color:#f0c25a;color:#3a2618}
+.pulse{outline:3px solid #f0c25a!important;outline-offset:3px;border-radius:12px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:rgba(240,194,90,.25)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -591,6 +619,16 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
 <path d="M30 20Q50 8 70 20L66 24Q50 16 34 24Z" fill="#244f4c"/>
 <path d="M66 24Q84 30 78 44" fill="none" stroke-width="2"/></g>
 <g fill="#2f6d69"><circle cx="45" cy="29" r="1.2"/><circle cx="55" cy="29" r="1.2"/><circle cx="57" cy="35" r="1.2"/><circle cx="43" cy="35" r="1.2"/></g></symbol>
+<symbol id="s-pouf" viewBox="0 0 100 100" overflow="visible"><ellipse cx="50" cy="88" rx="32" ry="6" fill="#2a1a0e" opacity=".22"/><g stroke="#3a2618" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M18 46Q18 84 50 84Q82 84 82 46Z" fill="#b8434a"/>
+<ellipse cx="50" cy="46" rx="32" ry="13" fill="#d65a62"/>
+<path d="M28 52Q30 74 34 80M50 58V84M72 52Q70 74 66 80" fill="none" stroke-width="1.6"/>
+<circle cx="50" cy="46" r="3" fill="#e3b04b"/><circle cx="36" cy="44" r="2" fill="#e3b04b"/><circle cx="64" cy="44" r="2" fill="#e3b04b"/><circle cx="43" cy="50" r="2" fill="#e3b04b"/><circle cx="57" cy="50" r="2" fill="#e3b04b"/>
+<path d="M20 84l2 4M80 84l-2 4M50 84v4" stroke-width="3"/></g>
+<path d="M30 40Q40 36 50 36" stroke="#f08a90" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="s-step" viewBox="0 0 100 100" overflow="visible"><circle cx="50" cy="50" r="46" fill="#3f7a4f" stroke="#fff" stroke-width="7"/>
+<g fill="#fff"><ellipse cx="38" cy="58" rx="9" ry="13"/><circle cx="31" cy="38" r="3.4"/><circle cx="37" cy="35" r="3.4"/><circle cx="43" cy="37" r="3"/>
+<ellipse cx="62" cy="46" rx="9" ry="13"/><circle cx="55" cy="26" r="3.4"/><circle cx="61" cy="23" r="3.4"/><circle cx="67" cy="25" r="3"/></g></symbol>
 </defs></svg>
 
 <div class="wrap">
@@ -598,10 +636,11 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
     <button class="casebtn" id="caseBtn" aria-haspopup="dialog" aria-label="Выбрать дело"><span class="kicker" id="kick"></span><span class="ttl" id="title"></span></button>
     <div class="barR"><span class="timer" id="timer" aria-label="Время">0:00</span><button class="iconbtn" id="infoBtn" aria-label="Сюжет и правила">?</button></div>
   </header>
+  <div class="coach" id="coach" aria-live="polite" hidden></div>
   <div class="main">
     <section class="playcol">
       <div class="board">
-        <div class="gridwrap">
+        <div class="gridwrap" id="gw">
           <div></div><div class="colh" id="colh"></div>
           <div class="rowh" id="rowh"></div>
           <div class="plan" id="plan" role="grid" aria-label="План места преступления"></div>
@@ -611,6 +650,7 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
     <aside class="side">
       <div class="strip" id="strip" aria-label="Подозреваемые"></div>
       <div class="focus" id="focus" aria-live="polite"></div>
+      <button class="checkbtn" id="checkBtn">Проверить версию</button>
       <nav class="tools" aria-label="Действия">
         <button class="tool" id="markBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><small>Пометки</small></button>
         <button class="tool" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg><small>Отменить</small></button>
@@ -645,6 +685,7 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
     <li>Выберите портрет и нажмите на клетку — или перетащите портрет на план. Поставленного человека можно выделить нажатием и перенести в другую клетку или зажать и перетащить; если отпустить его за пределами плана, он уберётся. Долгое нажатие на пустую клетку подскажет, что в ней стоит.</li>
   </ul>
   <button class="btn wide" id="resetBtn">Начать дело заново</button>
+  <button class="btn wide" id="tutBtn" style="margin-top:8px">Пройти обучение ещё раз</button>
 </section>
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -653,14 +694,14 @@ details ul{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
 
 <script>
 {
-const CASES = [{"id": "dacha", "title": "Дача у озера", "level": "Лёгкое", "story": "Субботний вечер на даче профессора Лунина. Гроза отрезала дорогу в город, а утром профессора нашли без признаков жизни. В доме было ещё пятеро.", "grid": ["aaabbb", "aaabbb", "ccaddd", "cceedd", "cceedd", "eeeeee"], "rooms": {"a": {"name": "Гостиная"}, "b": {"name": "Кухня"}, "c": {"name": "Библиотека"}, "d": {"name": "Спальня"}, "e": {"name": "Веранда"}}, "objects": {"0,0": "clock", "0,1": "rug", "1,4": "chair", "0,5": "stove", "1,3": "buffet", "4,0": "chair", "2,0": "shelf", "3,5": "dresser", "2,3": "wardrobe", "4,4": "lamp", "4,2": "plant", "3,2": "bench", "3,3": "bench", "5,5": "parrot"}, "items": [{"t": "clock", "cells": [[0, 0]]}, {"t": "rug", "cells": [[0, 1]]}, {"t": "chair", "cells": [[1, 4]]}, {"t": "stove", "cells": [[0, 5]]}, {"t": "buffet", "cells": [[1, 3]]}, {"t": "chair", "cells": [[4, 0]]}, {"t": "shelf", "cells": [[2, 0]]}, {"t": "dresser", "cells": [[3, 5]]}, {"t": "wardrobe", "cells": [[2, 3]]}, {"t": "lamp", "cells": [[4, 4]]}, {"t": "plant", "cells": [[4, 2]]}, {"t": "bench", "cells": [[3, 2], [3, 3]]}, {"t": "parrot", "cells": [[5, 5]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Профессор Лунин", "role": "хозяин дачи", "sex": "m", "clues": [{"t": "стоял на ковре", "o": "rug"}], "pos": [0, 1]}, {"name": "Вера", "role": "кухарка", "sex": "f", "clues": [{"t": "не была на веранде", "o": null}], "pos": [3, 0]}, {"name": "Аркадий", "role": "поэт", "sex": "m", "clues": [{"t": "был на веранде", "o": null}], "pos": [5, 3]}, {"name": "Зоя", "role": "племянница", "sex": "f", "clues": [{"t": "была рядом с комодом", "o": "dresser"}], "pos": [4, 5]}, {"name": "Глеб", "role": "садовник", "sex": "m", "clues": [{"t": "был рядом с буфетом", "o": "buffet"}], "pos": [1, 4]}, {"name": "Нина", "role": "соседка", "sex": "f", "clues": [{"t": "была в гостиной", "o": null}], "pos": [2, 2]}], "killer": 5}, {"id": "kommunalka", "title": "Коммуналка на Мойке", "level": "Среднее", "story": "Ночью в квартире на Мойке погас свет. Когда пробки починили, управдом Сидоров лежал бездыханный. Жильцы клянутся, что не выходили из квартиры.", "grid": ["aaabbc", "aaabbc", "cccccc", "ddceee", "ddceee", "ddceee"], "rooms": {"a": {"name": "Кухня"}, "b": {"name": "Ванная"}, "c": {"name": "Коридор"}, "d": {"name": "Комната Ивановых"}, "e": {"name": "Комната Зингеров"}}, "objects": {"0,0": "table", "0,2": "sink", "0,4": "washer", "1,5": "bicycle", "4,2": "chest", "2,5": "phone", "5,0": "chair", "3,1": "bed", "3,3": "piano", "5,5": "aquarium", "5,3": "sofa", "5,4": "sofa", "3,4": "shelf", "3,5": "shelf"}, "items": [{"t": "table", "cells": [[0, 0]]}, {"t": "sink", "cells": [[0, 2]]}, {"t": "washer", "cells": [[0, 4]]}, {"t": "bicycle", "cells": [[1, 5]]}, {"t": "chest", "cells": [[4, 2]]}, {"t": "phone", "cells": [[2, 5]]}, {"t": "chair", "cells": [[5, 0]]}, {"t": "bed", "cells": [[3, 1]]}, {"t": "piano", "cells": [[3, 3]]}, {"t": "aquarium", "cells": [[5, 5]]}, {"t": "sofa", "cells": [[5, 3], [5, 4]]}, {"t": "shelf", "cells": [[3, 4], [3, 5]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Управдом Сидоров", "role": "управдом", "sex": "m", "clues": [{"t": "был рядом с телефоном", "o": "phone"}], "pos": [2, 4]}, {"name": "Шура", "role": "машинистка", "sex": "f", "clues": [{"t": "сидела на стуле", "o": "chair"}], "pos": [5, 0]}, {"name": "Пётр", "role": "фотограф", "sex": "m", "clues": [{"t": "был в коридоре", "o": null}], "pos": [3, 2]}, {"name": "Клавдия", "role": "вахтёрша", "sex": "f", "clues": [{"t": "не была у Зингеров", "o": null}], "pos": [1, 1]}, {"name": "Лёва", "role": "студент", "sex": "m", "clues": [{"t": "был рядом со стиральной машиной", "o": "washer"}], "pos": [0, 3]}, {"name": "Тамара", "role": "певица", "sex": "f", "clues": [{"t": "была в комнате одна", "o": null}], "pos": [4, 5]}], "killer": 2}, {"id": "usadba", "title": "Усадьба Вороновых", "level": "Среднее", "story": "В полночь в усадьбе Вороновых встали напольные часы. Утром графиню нашли бездыханной, а гости и слуги клянутся, что всю ночь не покидали своих мест.", "grid": ["aaabbb", "aaabbb", "aaccdd", "eeccdd", "eeeeee", "eeeeee"], "rooms": {"a": {"name": "Гостиная"}, "b": {"name": "Кабинет графа"}, "c": {"name": "Кухня"}, "d": {"name": "Прачечная"}, "e": {"name": "Сад"}}, "objects": {"0,2": "piano", "2,1": "fireplace", "0,1": "sofa", "1,2": "lamp", "1,3": "shelf", "1,4": "shelf", "0,5": "cabinet", "1,5": "safe", "3,2": "fridge", "3,5": "washer", "2,5": "basket", "4,0": "swing", "4,1": "appletree", "5,4": "table", "5,5": "table", "4,2": "plant", "4,3": "bench", "4,4": "bench"}, "items": [{"t": "piano", "cells": [[0, 2]]}, {"t": "fireplace", "cells": [[2, 1]]}, {"t": "sofa", "cells": [[0, 1]]}, {"t": "lamp", "cells": [[1, 2]]}, {"t": "shelf", "cells": [[1, 3], [1, 4]]}, {"t": "cabinet", "cells": [[0, 5]]}, {"t": "safe", "cells": [[1, 5]]}, {"t": "fridge", "cells": [[3, 2]]}, {"t": "washer", "cells": [[3, 5]]}, {"t": "basket", "cells": [[2, 5]]}, {"t": "swing", "cells": [[4, 0]]}, {"t": "appletree", "cells": [[4, 1]]}, {"t": "table", "cells": [[5, 4], [5, 5]]}, {"t": "plant", "cells": [[4, 2]]}, {"t": "bench", "cells": [[4, 3], [4, 4]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Графиня Воронова", "role": "хозяйка усадьбы", "sex": "f", "clues": [{"t": "была рядом со столом", "o": "table"}], "pos": [4, 5]}, {"name": "Аристарх", "role": "дворецкий", "sex": "m", "clues": [{"t": "был рядом со стиральной машиной", "o": "washer"}], "pos": [3, 4]}, {"name": "Лиза", "role": "горничная", "sex": "f", "clues": [{"t": "не была в гостиной", "o": null}], "pos": [0, 3]}, {"name": "Савва", "role": "кучер", "sex": "m", "clues": [{"t": "был рядом с холодильником", "o": "fridge"}], "pos": [2, 2]}, {"name": "Ольга", "role": "компаньонка", "sex": "f", "clues": [{"t": "была в комнате одна", "o": null}], "pos": [1, 0]}, {"name": "Модест", "role": "племянник", "sex": "m", "clues": [{"t": "был рядом с яблоней", "o": "appletree"}], "pos": [5, 1]}], "killer": 5}, {"id": "oranzhereya", "title": "Ночь в оранжерее", "level": "Сложное", "story": "Перед открытием выставки орхидей ботаника Штерна нашли среди пальм. Охрана заперла оранжерею изнутри — убийца всё ещё здесь.", "grid": ["aabbbb", "aabbbb", "aaccdd", "eeccdd", "eeccdd", "eeeedd"], "rooms": {"a": {"name": "Лаборатория"}, "b": {"name": "Зал орхидей"}, "c": {"name": "Теплица"}, "d": {"name": "Аллея"}, "e": {"name": "Кабинет смотрителя"}}, "objects": {"0,1": "aquarium", "1,1": "flasks", "1,5": "plant", "0,2": "palm", "0,4": "rug", "0,5": "rug", "3,2": "table", "4,2": "table", "4,3": "plant", "2,2": "bench", "2,3": "bench", "4,4": "palm", "5,4": "bench", "2,4": "swing", "2,5": "plant", "3,0": "cabinet", "3,1": "chair", "5,0": "sofa", "4,1": "safe"}, "items": [{"t": "aquarium", "cells": [[0, 1]]}, {"t": "flasks", "cells": [[1, 1]]}, {"t": "plant", "cells": [[1, 5]]}, {"t": "palm", "cells": [[0, 2]]}, {"t": "rug", "cells": [[0, 4], [0, 5]]}, {"t": "table", "cells": [[3, 2], [4, 2]]}, {"t": "plant", "cells": [[4, 3]]}, {"t": "bench", "cells": [[2, 2], [2, 3]]}, {"t": "palm", "cells": [[4, 4]]}, {"t": "bench", "cells": [[5, 4]]}, {"t": "swing", "cells": [[2, 4]]}, {"t": "plant", "cells": [[2, 5]]}, {"t": "cabinet", "cells": [[3, 0]]}, {"t": "chair", "cells": [[3, 1]]}, {"t": "sofa", "cells": [[5, 0]]}, {"t": "safe", "cells": [[4, 1]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Ботаник Штерн", "role": "ботаник", "sex": "m", "clues": [{"t": "сидел на скамейке", "o": "bench"}], "pos": [2, 2]}, {"name": "Ирма", "role": "лаборантка", "sex": "f", "clues": [{"t": "была рядом с фикусом", "o": "plant"}], "pos": [3, 3]}, {"name": "Феликс", "role": "меценат", "sex": "m", "clues": [{"t": "стоял на ковре", "o": "rug"}], "pos": [0, 4]}, {"name": "Ада", "role": "художница", "sex": "f", "clues": [{"t": "не была на аллее", "o": null}], "pos": [5, 1]}, {"name": "Борис", "role": "охранник", "sex": "m", "clues": [{"t": "не был в кабинете", "o": null}], "pos": [1, 0]}, {"name": "Майя", "role": "журналистка", "sex": "f", "clues": [{"t": "была на аллее", "o": null}], "pos": [4, 5]}], "killer": 1}, {"id": "teatr", "title": "Театр «Арлекин»", "level": "Эксперт", "story": "После премьеры «Пиковой дамы» примадонну Ланскую нашли в театре бездыханной. Служебный вход заперли изнутри — все, кто остался в здании, под подозрением.", "intro": true, "grid": ["aaaabb", "aaaabb", "ccddbb", "ccddee", "ffffee", "ffffee"], "rooms": {"a": {"name": "Сцена"}, "b": {"name": "Гримёрка"}, "c": {"name": "Костюмерная"}, "d": {"name": "Буфет"}, "e": {"name": "Кабинет директора"}, "f": {"name": "Фойе"}}, "objects": {"0,3": "piano", "1,3": "chest", "1,0": "chair", "2,4": "dresser", "1,5": "lamp", "3,1": "wardrobe", "3,0": "coatrack", "3,2": "buffet", "2,2": "fridge", "3,5": "safe", "4,5": "phone", "4,4": "chair", "5,0": "sofa", "4,2": "bench", "5,1": "clock"}, "items": [{"t": "piano", "cells": [[0, 3]]}, {"t": "chest", "cells": [[1, 3]]}, {"t": "chair", "cells": [[1, 0]]}, {"t": "dresser", "cells": [[2, 4]]}, {"t": "lamp", "cells": [[1, 5]]}, {"t": "wardrobe", "cells": [[3, 1]]}, {"t": "coatrack", "cells": [[3, 0]]}, {"t": "buffet", "cells": [[3, 2]]}, {"t": "fridge", "cells": [[2, 2]]}, {"t": "safe", "cells": [[3, 5]]}, {"t": "phone", "cells": [[4, 5]]}, {"t": "chair", "cells": [[4, 4]]}, {"t": "sofa", "cells": [[5, 0]]}, {"t": "bench", "cells": [[4, 2]]}, {"t": "clock", "cells": [[5, 1]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Примадонна Ланская", "role": "звезда сцены", "sex": "f", "clues": [{"t": "была на сцене", "o": null, "w": null}], "pos": [1, 1]}, {"name": "Жорж", "role": "тенор", "sex": "m", "clues": [{"t": "и Мила были в одной комнате", "o": null, "w": 2}], "pos": [5, 5]}, {"name": "Мила", "role": "гримёрша", "sex": "f", "clues": [{"t": "была выше по плану, чем Жорж", "o": null, "w": 1}], "pos": [4, 4]}, {"name": "Кирилл", "role": "суфлёр", "sex": "m", "clues": [{"t": "был выше по плану, чем Мила", "o": null, "w": 2}], "pos": [3, 3]}, {"name": "Римма", "role": "костюмерша", "sex": "f", "clues": [{"t": "была рядом с роялем", "o": "piano", "w": null}], "pos": [0, 2]}, {"name": "Эдуард", "role": "директор театра", "sex": "m", "clues": [{"t": "был рядом с вешалкой", "o": "coatrack", "w": null}], "pos": [2, 0]}], "killer": 4}, {"id": "poezd", "title": "«Северный экспресс»", "level": "Эксперт", "story": "Ночью «Северный экспресс» шёл без остановок от Твери до Бологого. Утром банкира Штольца нашли бездыханным — значит, убийца всё ещё в вагоне.", "intro": false, "grid": ["aabbcc", "aabbcc", "dddddd", "eeeeff", "eeeeff", "eeeegg"], "rooms": {"a": {"name": "Купе 1"}, "b": {"name": "Купе 2"}, "c": {"name": "Купе 3"}, "d": {"name": "Коридор"}, "e": {"name": "Вагон-ресторан"}, "f": {"name": "Купе проводника"}, "g": {"name": "Тамбур"}}, "objects": {"1,0": "bed", "0,1": "chest", "0,2": "bed", "1,2": "table", "0,4": "bed", "0,5": "lamp", "2,5": "plant", "2,3": "coatrack", "2,1": "rug", "2,2": "rug", "4,1": "table", "4,2": "table", "5,2": "plant", "3,2": "chair", "3,3": "stove", "3,4": "chair", "5,5": "basket"}, "items": [{"t": "bed", "cells": [[1, 0]]}, {"t": "chest", "cells": [[0, 1]]}, {"t": "bed", "cells": [[0, 2]]}, {"t": "table", "cells": [[1, 2]]}, {"t": "bed", "cells": [[0, 4]]}, {"t": "lamp", "cells": [[0, 5]]}, {"t": "plant", "cells": [[2, 5]]}, {"t": "coatrack", "cells": [[2, 3]]}, {"t": "rug", "cells": [[2, 1], [2, 2]]}, {"t": "table", "cells": [[4, 1], [4, 2]]}, {"t": "plant", "cells": [[5, 2]]}, {"t": "chair", "cells": [[3, 2]]}, {"t": "stove", "cells": [[3, 3]]}, {"t": "chair", "cells": [[3, 4]]}, {"t": "basket", "cells": [[5, 5]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Банкир Штольц", "role": "банкир", "sex": "m", "clues": [{"t": "был в ряду 4", "o": null, "w": null}], "pos": [3, 2]}, {"name": "Анна", "role": "балерина", "sex": "f", "clues": [{"t": "и Лидия были в одной комнате", "o": null, "w": 3}], "pos": [1, 0]}, {"name": "Ефим", "role": "проводник", "sex": "m", "clues": [{"t": "был ниже по плану, чем Семён", "o": null, "w": 4}], "pos": [4, 5]}, {"name": "Лидия", "role": "гувернантка", "sex": "f", "clues": [{"t": "сидела на сундуке", "o": "chest", "w": null}], "pos": [0, 1]}, {"name": "Семён", "role": "коммивояжёр", "sex": "m", "clues": [], "pos": [2, 4]}, {"name": "Вероника", "role": "журналистка", "sex": "f", "clues": [{"t": "была правее, чем Штольц", "o": null, "w": 0}, {"t": "была левее, чем Ефим", "o": null, "w": 2}], "pos": [5, 3]}], "killer": 5}, {"id": "osobnyak", "title": "Особняк на Каменном острове", "level": "Мастер", "story": "В разгар бала в особняке на Каменном острове погас свет. Когда зажгли свечи, князь Оболенцев был мёртв. Гости разошлись по комнатам — и почти каждый уверяет, что был не один.", "intro": false, "grid": ["aabbcc", "aabbcc", "ddffcc", "ddffee", "ddffee", "ddffee"], "rooms": {"a": {"name": "Библиотека"}, "b": {"name": "Гостиная"}, "c": {"name": "Зимний сад"}, "d": {"name": "Кабинет"}, "e": {"name": "Спальня"}, "f": {"name": "Холл"}}, "objects": {"1,0": "shelf", "0,0": "lamp", "1,3": "fireplace", "0,2": "rug", "2,4": "bench", "2,5": "bench", "1,4": "plant", "0,4": "palm", "3,1": "table", "4,1": "table", "2,0": "clock", "5,0": "shelf", "5,1": "shelf", "3,4": "bed", "4,4": "dresser", "3,2": "coatrack", "4,2": "chest", "2,2": "rug", "2,3": "rug", "5,2": "phone"}, "items": [{"t": "shelf", "cells": [[1, 0]]}, {"t": "lamp", "cells": [[0, 0]]}, {"t": "fireplace", "cells": [[1, 3]]}, {"t": "rug", "cells": [[0, 2]]}, {"t": "bench", "cells": [[2, 4], [2, 5]]}, {"t": "plant", "cells": [[1, 4]]}, {"t": "palm", "cells": [[0, 4]]}, {"t": "table", "cells": [[3, 1], [4, 1]]}, {"t": "clock", "cells": [[2, 0]]}, {"t": "shelf", "cells": [[5, 0], [5, 1]]}, {"t": "bed", "cells": [[3, 4]]}, {"t": "dresser", "cells": [[4, 4]]}, {"t": "coatrack", "cells": [[3, 2]]}, {"t": "chest", "cells": [[4, 2]]}, {"t": "rug", "cells": [[2, 2], [2, 3]]}, {"t": "phone", "cells": [[5, 2]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Князь Оболенцев", "role": "хозяин особняка", "sex": "m", "clues": [{"t": "был рядом с вешалкой", "o": "coatrack", "w": null}], "pos": [4, 2]}, {"name": "Ирина", "role": "княгиня", "sex": "f", "clues": [{"t": "была ниже по плану, чем Дарья", "o": null, "w": 3}, {"t": "была правее, чем Платон", "o": null, "w": 2}], "pos": [1, 5]}, {"name": "Платон", "role": "секретарь", "sex": "m", "clues": [{"t": "был правее, чем Георгий", "o": null, "w": 4}], "pos": [2, 4]}, {"name": "Дарья", "role": "экономка", "sex": "f", "clues": [], "pos": [0, 1]}, {"name": "Георгий", "role": "кузен князя", "sex": "m", "clues": [{"t": "был в ряду 6", "o": null, "w": null}], "pos": [5, 3]}, {"name": "Софья", "role": "певица", "sex": "f", "clues": [{"t": "была выше по плану, чем Оболенцев", "o": null, "w": 0}], "pos": [3, 0]}], "killer": 4}];
+const CASES = [{"id": "dacha", "title": "Дача у озера", "level": "Лёгкое", "story": "Субботний вечер на даче профессора Лунина. Гроза отрезала дорогу в город, а утром профессора нашли без признаков жизни. В доме было ещё пятеро.", "grid": ["aaabbb", "aaabbb", "ccaddd", "cceedd", "cceedd", "eeeeee"], "rooms": {"a": {"name": "Гостиная"}, "b": {"name": "Кухня"}, "c": {"name": "Библиотека"}, "d": {"name": "Спальня"}, "e": {"name": "Веранда"}}, "objects": {"0,0": "clock", "0,1": "rug", "1,4": "chair", "0,5": "stove", "1,3": "buffet", "4,0": "chair", "2,0": "shelf", "3,5": "dresser", "2,3": "wardrobe", "4,4": "lamp", "4,2": "plant", "3,2": "bench", "3,3": "bench", "5,5": "parrot"}, "items": [{"t": "clock", "cells": [[0, 0]]}, {"t": "rug", "cells": [[0, 1]]}, {"t": "chair", "cells": [[1, 4]]}, {"t": "stove", "cells": [[0, 5]]}, {"t": "buffet", "cells": [[1, 3]]}, {"t": "chair", "cells": [[4, 0]]}, {"t": "shelf", "cells": [[2, 0]]}, {"t": "dresser", "cells": [[3, 5]]}, {"t": "wardrobe", "cells": [[2, 3]]}, {"t": "lamp", "cells": [[4, 4]]}, {"t": "plant", "cells": [[4, 2]]}, {"t": "bench", "cells": [[3, 2], [3, 3]]}, {"t": "parrot", "cells": [[5, 5]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Профессор Лунин", "role": "хозяин дачи", "sex": "m", "clues": [{"t": "стоял на ковре", "o": "rug"}], "pos": [0, 1]}, {"name": "Вера", "role": "кухарка", "sex": "f", "clues": [{"t": "не была на веранде", "o": null}], "pos": [3, 0]}, {"name": "Аркадий", "role": "поэт", "sex": "m", "clues": [{"t": "был на веранде", "o": null}], "pos": [5, 3]}, {"name": "Зоя", "role": "племянница", "sex": "f", "clues": [{"t": "была рядом с комодом", "o": "dresser"}], "pos": [4, 5]}, {"name": "Глеб", "role": "садовник", "sex": "m", "clues": [{"t": "был рядом с буфетом", "o": "buffet"}], "pos": [1, 4]}, {"name": "Нина", "role": "соседка", "sex": "f", "clues": [{"t": "была в гостиной", "o": null}], "pos": [2, 2]}], "killer": 5}, {"id": "kommunalka", "title": "Коммуналка на Мойке", "level": "Среднее", "story": "Ночью в квартире на Мойке погас свет. Когда пробки починили, управдом Сидоров лежал бездыханный. Жильцы клянутся, что не выходили из квартиры.", "grid": ["aaabbc", "aaabbc", "cccccc", "ddceee", "ddceee", "ddceee"], "rooms": {"a": {"name": "Кухня"}, "b": {"name": "Ванная"}, "c": {"name": "Коридор"}, "d": {"name": "Комната Ивановых"}, "e": {"name": "Комната Зингеров"}}, "objects": {"0,0": "table", "0,2": "sink", "0,4": "washer", "1,5": "bicycle", "4,2": "pouf", "2,5": "phone", "5,0": "chair", "3,1": "bed", "3,3": "piano", "5,5": "aquarium", "5,3": "sofa", "5,4": "sofa", "3,4": "shelf", "3,5": "shelf"}, "items": [{"t": "table", "cells": [[0, 0]]}, {"t": "sink", "cells": [[0, 2]]}, {"t": "washer", "cells": [[0, 4]]}, {"t": "bicycle", "cells": [[1, 5]]}, {"t": "pouf", "cells": [[4, 2]]}, {"t": "phone", "cells": [[2, 5]]}, {"t": "chair", "cells": [[5, 0]]}, {"t": "bed", "cells": [[3, 1]]}, {"t": "piano", "cells": [[3, 3]]}, {"t": "aquarium", "cells": [[5, 5]]}, {"t": "sofa", "cells": [[5, 3], [5, 4]]}, {"t": "shelf", "cells": [[3, 4], [3, 5]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Управдом Сидоров", "role": "управдом", "sex": "m", "clues": [{"t": "был рядом с телефоном", "o": "phone"}], "pos": [2, 4]}, {"name": "Шура", "role": "машинистка", "sex": "f", "clues": [{"t": "сидела на стуле", "o": "chair"}], "pos": [5, 0]}, {"name": "Пётр", "role": "фотограф", "sex": "m", "clues": [{"t": "был в коридоре", "o": null}], "pos": [3, 2]}, {"name": "Клавдия", "role": "вахтёрша", "sex": "f", "clues": [{"t": "не была у Зингеров", "o": null}], "pos": [1, 1]}, {"name": "Лёва", "role": "студент", "sex": "m", "clues": [{"t": "был рядом со стиральной машиной", "o": "washer"}], "pos": [0, 3]}, {"name": "Тамара", "role": "певица", "sex": "f", "clues": [{"t": "была в комнате одна", "o": null}], "pos": [4, 5]}], "killer": 2}, {"id": "usadba", "title": "Усадьба Вороновых", "level": "Среднее", "story": "В полночь в усадьбе Вороновых встали напольные часы. Утром графиню нашли бездыханной, а гости и слуги клянутся, что всю ночь не покидали своих мест.", "grid": ["aaabbb", "aaabbb", "aaccdd", "eeccdd", "eeeeee", "eeeeee"], "rooms": {"a": {"name": "Гостиная"}, "b": {"name": "Кабинет графа"}, "c": {"name": "Кухня"}, "d": {"name": "Прачечная"}, "e": {"name": "Сад"}}, "objects": {"0,2": "piano", "2,1": "fireplace", "0,1": "sofa", "1,2": "lamp", "1,3": "shelf", "1,4": "shelf", "0,5": "cabinet", "1,5": "safe", "3,2": "fridge", "3,5": "washer", "2,5": "basket", "4,0": "swing", "4,1": "appletree", "5,4": "table", "5,5": "table", "4,2": "plant", "4,3": "bench", "4,4": "bench"}, "items": [{"t": "piano", "cells": [[0, 2]]}, {"t": "fireplace", "cells": [[2, 1]]}, {"t": "sofa", "cells": [[0, 1]]}, {"t": "lamp", "cells": [[1, 2]]}, {"t": "shelf", "cells": [[1, 3], [1, 4]]}, {"t": "cabinet", "cells": [[0, 5]]}, {"t": "safe", "cells": [[1, 5]]}, {"t": "fridge", "cells": [[3, 2]]}, {"t": "washer", "cells": [[3, 5]]}, {"t": "basket", "cells": [[2, 5]]}, {"t": "swing", "cells": [[4, 0]]}, {"t": "appletree", "cells": [[4, 1]]}, {"t": "table", "cells": [[5, 4], [5, 5]]}, {"t": "plant", "cells": [[4, 2]]}, {"t": "bench", "cells": [[4, 3], [4, 4]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Графиня Воронова", "role": "хозяйка усадьбы", "sex": "f", "clues": [{"t": "была рядом со столом", "o": "table"}], "pos": [4, 5]}, {"name": "Аристарх", "role": "дворецкий", "sex": "m", "clues": [{"t": "был рядом со стиральной машиной", "o": "washer"}], "pos": [3, 4]}, {"name": "Лиза", "role": "горничная", "sex": "f", "clues": [{"t": "не была в гостиной", "o": null}], "pos": [0, 3]}, {"name": "Савва", "role": "кучер", "sex": "m", "clues": [{"t": "был рядом с холодильником", "o": "fridge"}], "pos": [2, 2]}, {"name": "Ольга", "role": "компаньонка", "sex": "f", "clues": [{"t": "была в комнате одна", "o": null}], "pos": [1, 0]}, {"name": "Модест", "role": "племянник", "sex": "m", "clues": [{"t": "был рядом с яблоней", "o": "appletree"}], "pos": [5, 1]}], "killer": 5}, {"id": "oranzhereya", "title": "Ночь в оранжерее", "level": "Сложное", "story": "Перед открытием выставки орхидей ботаника Штерна нашли среди пальм. Охрана заперла оранжерею изнутри — убийца всё ещё здесь.", "grid": ["aabbbb", "aabbbb", "aaccdd", "eeccdd", "eeccdd", "eeeedd"], "rooms": {"a": {"name": "Лаборатория"}, "b": {"name": "Зал орхидей"}, "c": {"name": "Теплица"}, "d": {"name": "Аллея"}, "e": {"name": "Кабинет смотрителя"}}, "objects": {"0,1": "aquarium", "1,1": "flasks", "1,5": "plant", "0,2": "palm", "0,4": "rug", "0,5": "rug", "3,2": "table", "4,2": "table", "4,3": "plant", "2,2": "bench", "2,3": "bench", "4,4": "palm", "5,4": "bench", "2,4": "swing", "2,5": "plant", "3,0": "cabinet", "3,1": "chair", "5,0": "sofa", "4,1": "safe"}, "items": [{"t": "aquarium", "cells": [[0, 1]]}, {"t": "flasks", "cells": [[1, 1]]}, {"t": "plant", "cells": [[1, 5]]}, {"t": "palm", "cells": [[0, 2]]}, {"t": "rug", "cells": [[0, 4], [0, 5]]}, {"t": "table", "cells": [[3, 2], [4, 2]]}, {"t": "plant", "cells": [[4, 3]]}, {"t": "bench", "cells": [[2, 2], [2, 3]]}, {"t": "palm", "cells": [[4, 4]]}, {"t": "bench", "cells": [[5, 4]]}, {"t": "swing", "cells": [[2, 4]]}, {"t": "plant", "cells": [[2, 5]]}, {"t": "cabinet", "cells": [[3, 0]]}, {"t": "chair", "cells": [[3, 1]]}, {"t": "sofa", "cells": [[5, 0]]}, {"t": "safe", "cells": [[4, 1]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Ботаник Штерн", "role": "ботаник", "sex": "m", "clues": [{"t": "сидел на скамейке", "o": "bench"}], "pos": [2, 2]}, {"name": "Ирма", "role": "лаборантка", "sex": "f", "clues": [{"t": "была рядом с фикусом", "o": "plant"}], "pos": [3, 3]}, {"name": "Феликс", "role": "меценат", "sex": "m", "clues": [{"t": "стоял на ковре", "o": "rug"}], "pos": [0, 4]}, {"name": "Ада", "role": "художница", "sex": "f", "clues": [{"t": "не была на аллее", "o": null}], "pos": [5, 1]}, {"name": "Борис", "role": "охранник", "sex": "m", "clues": [{"t": "не был в кабинете", "o": null}], "pos": [1, 0]}, {"name": "Майя", "role": "журналистка", "sex": "f", "clues": [{"t": "была на аллее", "o": null}], "pos": [4, 5]}], "killer": 1}, {"id": "teatr", "title": "Театр «Арлекин»", "level": "Эксперт", "story": "После премьеры «Пиковой дамы» примадонну Ланскую нашли в театре бездыханной. Служебный вход заперли изнутри — все, кто остался в здании, под подозрением.", "intro": true, "grid": ["aaaabb", "aaaabb", "ccddbb", "ccddee", "ffffee", "ffffee"], "rooms": {"a": {"name": "Сцена"}, "b": {"name": "Гримёрка"}, "c": {"name": "Костюмерная"}, "d": {"name": "Буфет"}, "e": {"name": "Кабинет директора"}, "f": {"name": "Фойе"}}, "objects": {"0,3": "piano", "1,3": "pouf", "1,0": "chair", "2,4": "dresser", "1,5": "lamp", "3,1": "wardrobe", "3,0": "coatrack", "3,2": "buffet", "2,2": "fridge", "3,5": "safe", "4,5": "phone", "4,4": "chair", "5,0": "sofa", "4,2": "bench", "5,1": "clock"}, "items": [{"t": "piano", "cells": [[0, 3]]}, {"t": "pouf", "cells": [[1, 3]]}, {"t": "chair", "cells": [[1, 0]]}, {"t": "dresser", "cells": [[2, 4]]}, {"t": "lamp", "cells": [[1, 5]]}, {"t": "wardrobe", "cells": [[3, 1]]}, {"t": "coatrack", "cells": [[3, 0]]}, {"t": "buffet", "cells": [[3, 2]]}, {"t": "fridge", "cells": [[2, 2]]}, {"t": "safe", "cells": [[3, 5]]}, {"t": "phone", "cells": [[4, 5]]}, {"t": "chair", "cells": [[4, 4]]}, {"t": "sofa", "cells": [[5, 0]]}, {"t": "bench", "cells": [[4, 2]]}, {"t": "clock", "cells": [[5, 1]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Примадонна Ланская", "role": "звезда сцены", "sex": "f", "clues": [{"t": "была на сцене", "o": null, "w": null}], "pos": [1, 1]}, {"name": "Жорж", "role": "тенор", "sex": "m", "clues": [{"t": "и Мила были в одной комнате", "o": null, "w": 2}], "pos": [5, 5]}, {"name": "Мила", "role": "гримёрша", "sex": "f", "clues": [{"t": "была выше по плану, чем Жорж", "o": null, "w": 1}], "pos": [4, 4]}, {"name": "Кирилл", "role": "суфлёр", "sex": "m", "clues": [{"t": "был выше по плану, чем Мила", "o": null, "w": 2}], "pos": [3, 3]}, {"name": "Римма", "role": "костюмерша", "sex": "f", "clues": [{"t": "была рядом с роялем", "o": "piano", "w": null}], "pos": [0, 2]}, {"name": "Эдуард", "role": "директор театра", "sex": "m", "clues": [{"t": "был рядом с вешалкой", "o": "coatrack", "w": null}], "pos": [2, 0]}], "killer": 4}, {"id": "poezd", "title": "«Северный экспресс»", "level": "Эксперт", "story": "Ночью «Северный экспресс» шёл без остановок от Твери до Бологого. Утром банкира Штольца нашли бездыханным — значит, убийца всё ещё в вагоне.", "intro": false, "grid": ["aabbcc", "aabbcc", "dddddd", "eeeeff", "eeeeff", "eeeegg"], "rooms": {"a": {"name": "Купе 1"}, "b": {"name": "Купе 2"}, "c": {"name": "Купе 3"}, "d": {"name": "Коридор"}, "e": {"name": "Вагон-ресторан"}, "f": {"name": "Купе проводника"}, "g": {"name": "Тамбур"}}, "objects": {"1,0": "bed", "0,1": "pouf", "0,2": "bed", "1,2": "table", "0,4": "bed", "0,5": "lamp", "2,5": "plant", "2,3": "coatrack", "2,1": "rug", "2,2": "rug", "4,1": "table", "4,2": "table", "5,2": "plant", "3,2": "chair", "3,3": "stove", "3,4": "chair", "5,5": "basket"}, "items": [{"t": "bed", "cells": [[1, 0]]}, {"t": "pouf", "cells": [[0, 1]]}, {"t": "bed", "cells": [[0, 2]]}, {"t": "table", "cells": [[1, 2]]}, {"t": "bed", "cells": [[0, 4]]}, {"t": "lamp", "cells": [[0, 5]]}, {"t": "plant", "cells": [[2, 5]]}, {"t": "coatrack", "cells": [[2, 3]]}, {"t": "rug", "cells": [[2, 1], [2, 2]]}, {"t": "table", "cells": [[4, 1], [4, 2]]}, {"t": "plant", "cells": [[5, 2]]}, {"t": "chair", "cells": [[3, 2]]}, {"t": "stove", "cells": [[3, 3]]}, {"t": "chair", "cells": [[3, 4]]}, {"t": "basket", "cells": [[5, 5]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Банкир Штольц", "role": "банкир", "sex": "m", "clues": [{"t": "был в ряду 4", "o": null, "w": null}], "pos": [3, 2]}, {"name": "Анна", "role": "балерина", "sex": "f", "clues": [{"t": "и Лидия были в одной комнате", "o": null, "w": 3}], "pos": [1, 0]}, {"name": "Ефим", "role": "проводник", "sex": "m", "clues": [{"t": "был ниже по плану, чем Семён", "o": null, "w": 4}], "pos": [4, 5]}, {"name": "Лидия", "role": "гувернантка", "sex": "f", "clues": [{"t": "сидела на пуфе", "o": "pouf", "w": null}], "pos": [0, 1]}, {"name": "Семён", "role": "коммивояжёр", "sex": "m", "clues": [], "pos": [2, 4]}, {"name": "Вероника", "role": "журналистка", "sex": "f", "clues": [{"t": "была правее, чем Штольц", "o": null, "w": 0}, {"t": "была левее, чем Ефим", "o": null, "w": 2}], "pos": [5, 3]}], "killer": 5}, {"id": "osobnyak", "title": "Особняк на Каменном острове", "level": "Мастер", "story": "В разгар бала в особняке на Каменном острове погас свет. Когда зажгли свечи, князь Оболенцев был мёртв. Гости разошлись по комнатам — и почти каждый уверяет, что был не один.", "intro": false, "grid": ["aabbcc", "aabbcc", "ddffcc", "ddffee", "ddffee", "ddffee"], "rooms": {"a": {"name": "Библиотека"}, "b": {"name": "Гостиная"}, "c": {"name": "Зимний сад"}, "d": {"name": "Кабинет"}, "e": {"name": "Спальня"}, "f": {"name": "Холл"}}, "objects": {"1,0": "shelf", "0,0": "lamp", "1,3": "fireplace", "0,2": "rug", "2,4": "bench", "2,5": "bench", "1,4": "plant", "0,4": "palm", "3,1": "table", "4,1": "table", "2,0": "clock", "5,0": "shelf", "5,1": "shelf", "3,4": "bed", "4,4": "dresser", "3,2": "coatrack", "4,2": "pouf", "2,2": "rug", "2,3": "rug", "5,2": "phone"}, "items": [{"t": "shelf", "cells": [[1, 0]]}, {"t": "lamp", "cells": [[0, 0]]}, {"t": "fireplace", "cells": [[1, 3]]}, {"t": "rug", "cells": [[0, 2]]}, {"t": "bench", "cells": [[2, 4], [2, 5]]}, {"t": "plant", "cells": [[1, 4]]}, {"t": "palm", "cells": [[0, 4]]}, {"t": "table", "cells": [[3, 1], [4, 1]]}, {"t": "clock", "cells": [[2, 0]]}, {"t": "shelf", "cells": [[5, 0], [5, 1]]}, {"t": "bed", "cells": [[3, 4]]}, {"t": "dresser", "cells": [[4, 4]]}, {"t": "coatrack", "cells": [[3, 2]]}, {"t": "pouf", "cells": [[4, 2]]}, {"t": "rug", "cells": [[2, 2], [2, 3]]}, {"t": "phone", "cells": [[5, 2]]}], "blocking": ["table", "shelf", "plant", "stove", "piano", "wardrobe", "sink", "palm", "microscope", "fireplace", "dresser", "clock", "lamp", "buffet", "gramophone", "parrot", "fridge", "washer", "basket", "safe", "cabinet", "aquarium", "skeleton", "flasks", "fountain", "well", "statue", "appletree", "coatrack", "bicycle", "phone"], "people": [{"name": "Князь Оболенцев", "role": "хозяин особняка", "sex": "m", "clues": [{"t": "был рядом с вешалкой", "o": "coatrack", "w": null}], "pos": [4, 2]}, {"name": "Ирина", "role": "княгиня", "sex": "f", "clues": [{"t": "была ниже по плану, чем Дарья", "o": null, "w": 3}, {"t": "была правее, чем Платон", "o": null, "w": 2}], "pos": [1, 5]}, {"name": "Платон", "role": "секретарь", "sex": "m", "clues": [{"t": "был правее, чем Георгий", "o": null, "w": 4}], "pos": [2, 4]}, {"name": "Дарья", "role": "экономка", "sex": "f", "clues": [], "pos": [0, 1]}, {"name": "Георгий", "role": "кузен князя", "sex": "m", "clues": [{"t": "был в ряду 6", "o": null, "w": null}], "pos": [5, 3]}, {"name": "Софья", "role": "певица", "sex": "f", "clues": [{"t": "была выше по плану, чем Оболенцев", "o": null, "w": 0}], "pos": [3, 0]}], "killer": 4}];
 const COLS = 'ABCDEF';
 const PCOL = ['#d0233c','#2f5fd0','#d97316','#7b3fbf','#0f8a7b','#b5860b'];
 const SHORT = {'Комната Ивановых':'Ивановы','Комната Зингеров':'Зингеры','Кабинет смотрителя':'Кабинет','Кабинет графа':'Кабинет','Кабинет директора':'Директор','Купе проводника':'Проводник'};
 const FLOOR = {'Гостиная':'oak','Кухня':'terra','Библиотека':'walnut','Спальня':'carpet','Веранда':'deck','Ванная':'bluetile','Коридор':'lino','Комната Ивановых':'oak','Комната Зингеров':'carpet','Лаборатория':'labtile','Зал орхидей':'stone','Теплица':'grass','Аллея':'gravel','Кабинет смотрителя':'walnut','Кабинет графа':'walnut','Прачечная':'bluetile','Сад':'grass','Сцена':'deck','Гримёрка':'carpet','Костюмерная':'walnut','Буфет':'terra','Кабинет директора':'oak','Фойе':'stone','Купе 1':'carpet','Купе 2':'carpet','Купе 3':'carpet','Вагон-ресторан':'oak','Купе проводника':'lino','Тамбур':'stone','Зимний сад':'grass','Кабинет':'walnut','Холл':'stone'};
 const LONGID = {bed:{h:'2h',v:'2v'}, table:{h:'2h',v:'2v'}};
 const FLOOR_K = {'Кухня|kommunalka':'check'};
-const NAMES = {chair:'Стул',sofa:'Диван',bench:'Скамейка',rug:'Ковёр',bed:'Кровать',bath:'Ванна',table:'Стол',shelf:'Книжный шкаф',plant:'Фикус в кадке',palm:'Пальма',stove:'Плита',piano:'Рояль',wardrobe:'Гардероб',sink:'Мойка',microscope:'Лабораторный стол',rocker:'Кресло-качалка',bearskin:'Медвежья шкура',ladder:'Стремянка',swing:'Качели',fireplace:'Камин',dresser:'Комод',clock:'Напольные часы',lamp:'Торшер',buffet:'Буфет с посудой',gramophone:'Граммофон',parrot:'Клетка с попугаем',fridge:'Холодильник',washer:'Стиральная машина',basket:'Корзина с бельём',safe:'Сейф',cabinet:'Картотека',aquarium:'Аквариум',skeleton:'Скелет',flasks:'Шкаф с колбами',fountain:'Фонтан',well:'Колодец',statue:'Статуя',appletree:'Яблоня',chest:'Сундук',coatrack:'Вешалка',bicycle:'Велосипед',phone:'Тумба с телефоном'};
+const NAMES = {chair:'Стул',sofa:'Диван',bench:'Скамейка',rug:'Ковёр',bed:'Кровать',bath:'Ванна',table:'Стол',shelf:'Книжный шкаф',plant:'Фикус в кадке',palm:'Пальма',stove:'Плита',piano:'Рояль',wardrobe:'Гардероб',sink:'Мойка',microscope:'Лабораторный стол',rocker:'Кресло-качалка',bearskin:'Медвежья шкура',ladder:'Стремянка',swing:'Качели',fireplace:'Камин',dresser:'Комод',clock:'Напольные часы',lamp:'Торшер',buffet:'Буфет с посудой',gramophone:'Граммофон',parrot:'Клетка с попугаем',fridge:'Холодильник',washer:'Стиральная машина',basket:'Корзина с бельём',safe:'Сейф',cabinet:'Картотека',aquarium:'Аквариум',skeleton:'Скелет',flasks:'Шкаф с колбами',fountain:'Фонтан',well:'Колодец',statue:'Статуя',appletree:'Яблоня',chest:'Сундук',coatrack:'Вешалка',bicycle:'Велосипед',phone:'Тумба с телефоном',pouf:'Пуф'};
 const ico = (t, cls) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${t}"/></svg>`;
 const $ = id => document.getElementById(id);
 const pchip = q => q.w==null ? '' : ` <span class="pchip" style="--pc:${PCOL[q.w]}" aria-hidden="true">${esc(C().people[q.w].name.split(' ').pop()[0])}</span>`;
@@ -670,13 +711,14 @@ const TG = window.Telegram && window.Telegram.WebApp;
 if (TG) { try { TG.ready(); TG.expand(); TG.disableVerticalSwipes && TG.disableVerticalSwipes(); if (TG.colorScheme) document.documentElement.dataset.theme = TG.colorScheme; } catch(e){} }
 const buzz = t => { try { TG && TG.HapticFeedback && (t==='err'?TG.HapticFeedback.notificationOccurred('error'):t==='ok'?TG.HapticFeedback.notificationOccurred('success'):TG.HapticFeedback.selectionChanged()); } catch(e){} };
 
-let ci = 0, S, sel = null, markMode = false, tick = null;
-const C = () => CASES[ci];
+let ci = 0, S, sel = null, markMode = false, tick = null, CUR = null, tut = null, lastTap = null;
+const C = () => CUR || CASES[ci];
+const NN = () => C().grid.length;
 const blocked = (c, r, k) => { const t = c.objects[r+','+k]; return t && c.blocking.includes(t); };
 
-function fresh(){ return {pos:{}, marks:[], struck:{}, t:0, hints:0, wrongAcc:0, solved:false, stage:'place', hist:[], seen:false}; }
+function fresh(){ return {pos:{}, marks:[], struck:{}, t:0, hints:0, wrong:0, solved:false, stage:'place', hist:[], seen:false}; }
 const keyOf = c => { let h = 0; const str = c.grid.join('') + JSON.stringify(c.items) + c.people.map(p=>p.pos.join('')).join(''); for (let i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) | 0; return 'sledoku:'+c.id+':'+(h>>>0).toString(36); };
-function load(){ S = store.get(keyOf(C())) || fresh(); S.hist = S.hist || []; S.struck = S.struck || {}; S.marks = S.marks || []; }
+function load(){ S = store.get(keyOf(C())) || fresh(); S.hist = S.hist || []; S.struck = S.struck || {}; S.marks = S.marks || []; S.wrong = S.wrong || 0; if (S.stage==='accuse') S.stage = 'place'; }
 function save(){ store.set(keyOf(C()), S); }
 function snap(){ S.hist.push(JSON.stringify({pos:S.pos, marks:S.marks})); if (S.hist.length>60) S.hist.shift(); }
 
@@ -685,7 +727,7 @@ const fmt = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 function renderTabs(){
-  $('tabs').innerHTML = CASES.map((c,i)=>{ const st = store.get(keyOf(c)); return `<button class="case" data-i="${i}" aria-pressed="${i===ci}"><span><b>${esc(c.title)}</b><small>Дело ${i+1} · ${esc(c.level)}${st&&st.solved?' <span class="ok">✓ раскрыто</span>':''}</small></span></button>`; }).join('');
+  $('tabs').innerHTML = CASES.map((c,i)=>{ const b = store.get('sledoku:best:'+keyOf(c)); return `<button class="case" data-i="${i}" aria-pressed="${!tut && i===ci}"><span><b>${esc(c.title)}</b><small>Дело ${i+1} · ${esc(c.level)}${b?` <span class="ok" title="Лучшее время">✓ раскрыто · ${fmt(b.t)}</span>`:''}</small></span></button>`; }).join('');
 }
 function whoAt(r,k){ for (const [p,v] of Object.entries(S.pos)) if (v[0]===r && v[1]===k) return +p; return null; }
 function conflicts(){
@@ -697,21 +739,23 @@ function renderBoard(){
   const c = C(), bad = conflicts();
   const usedR = new Set(), usedC = new Set();
   if (sel!==null) for (const [p,v] of Object.entries(S.pos)) if (+p!==sel){ usedR.add(v[0]); usedC.add(v[1]); }
-  let h = '';
-  for (let r=0;r<6;r++) for (let k=0;k<6;k++){
+  let h = ''; const n = NN();
+  for (let r=0;r<n;r++) for (let k=0;k<n;k++){
     const room = c.grid[r][k], ri = Object.keys(c.rooms).indexOf(room), t = c.objects[r+','+k], b = blocked(c,r,k);
-    const p = whoAt(r,k), mk = S.marks.includes(r*6+k);
-    const dim = sel!==null && (b || usedR.has(r) || usedC.has(k));
+    const p = whoAt(r,k), mk = S.marks.includes(r*n+k);
+    const can = sel!==null && !b && p===null && !usedR.has(r) && !usedC.has(k);
+    const dim = sel!==null && !can && p!==sel;
     const who = p!==null ? c.people[p].name : '';
-    h += `<button class="cell${b?' blocked':''}${dim?' dim':''}" data-r="${r}" data-k="${k}" aria-label="${COLS[k]}${r+1}, ${esc(c.rooms[room].name)}${t?', '+NAMES[t]:''}${who?', '+esc(who):''}">`
+    h += `<button class="cell${b?' blocked':''}${dim?' dim':''}${can?' ok':''}" data-r="${r}" data-k="${k}" aria-label="${COLS[k]}${r+1}, ${esc(c.rooms[room].name)}${t?', '+NAMES[t]:''}${who?', '+esc(who):''}">`
       + (mk && p===null?'<span class="mark">✕</span>':'')
       + (p!==null?`<span class="tok${bad.has(p)?' bad':''}${sel===p?' sel':''}" style="--pc:${PCOL[p]}">${esc(c.people[p].name.split(' ').pop()[0])}</span>`:'')
       + '</button>';
   }
   const floorOf = room => FLOOR_K[c.rooms[room].name+'|'+c.id] || FLOOR[c.rooms[room].name] || 'oak';
-  let f = '<svg class="floor" viewBox="0 0 600 600" preserveAspectRatio="none" aria-hidden="true">';
-  for (let r=0;r<6;r++) for (let k=0;k<6;k++) f += `<rect x="${k*100}" y="${r*100}" width="100.5" height="100.5" fill="url(#f-${floorOf(c.grid[r][k])})"/>`;
-  f += '<g stroke="#000" stroke-opacity=".16" stroke-width="1">' + [1,2,3,4,5].map(i=>`<path d="M${i*100} 0V600M0 ${i*100}H600"/>`).join('') + '</g>';
+  const W = n*100;
+  let f = `<svg class="floor" viewBox="0 0 ${W} ${W}" preserveAspectRatio="none" aria-hidden="true">`;
+  for (let r=0;r<n;r++) for (let k=0;k<n;k++) f += `<rect x="${k*100}" y="${r*100}" width="100.5" height="100.5" fill="url(#f-${floorOf(c.grid[r][k])})"/>`;
+  f += '<g stroke="#000" stroke-opacity=".16" stroke-width="1">' + Array.from({length:n-1},(_,i)=>`<path d="M${(i+1)*100} 0V${W}M0 ${(i+1)*100}H${W}"/>`).join('') + '</g>';
   for (const it of [...c.items].sort((a,b)=>a.cells[0][0]-b.cells[0][0])) {
     const [[r0,k0]] = it.cells;
     const hz = it.cells.length > 1 && it.cells[1][0] === r0;
@@ -720,19 +764,20 @@ function renderBoard(){
     else if (LONGID[it.t]) f += `<use href="#s-${it.t}${LONGID[it.t].v}" x="${k0*100+4}" y="${r0*100+4}" width="92" height="192"/>`;
     else f += `<g transform="translate(${k0*100+50} ${r0*100+100}) rotate(90)"><use href="#s-${it.t}2" x="-96" y="-46" width="192" height="92"/></g>`;
   }
+  for (const it of c.items) { if (c.blocking.includes(it.t)) continue; const [r1,k1] = it.cells[it.cells.length-1]; f += `<use href="#s-step" x="${k1*100+70}" y="${r1*100+68}" width="26" height="26"/>`; }
   f += '</svg>';
   // walls
-  let w = '<svg class="walls" viewBox="0 0 600 600" preserveAspectRatio="none" aria-hidden="true"><g stroke="#3a2618" stroke-width="11" stroke-linecap="square">';
-  for (let r=0;r<6;r++) for (let k=0;k<6;k++){
+  let w = `<svg class="walls" viewBox="0 0 ${W} ${W}" preserveAspectRatio="none" aria-hidden="true"><g stroke="#3a2618" stroke-width="11" stroke-linecap="square">`;
+  for (let r=0;r<n;r++) for (let k=0;k<n;k++){
     const g = c.grid[r][k];
-    if (k<5 && c.grid[r][k+1]!==g) w += `<line x1="${(k+1)*100}" y1="${r*100}" x2="${(k+1)*100}" y2="${(r+1)*100}"/>`;
-    if (r<5 && c.grid[r+1][k]!==g) w += `<line x1="${k*100}" y1="${(r+1)*100}" x2="${(k+1)*100}" y2="${(r+1)*100}"/>`;
+    if (k<n-1 && c.grid[r][k+1]!==g) w += `<line x1="${(k+1)*100}" y1="${r*100}" x2="${(k+1)*100}" y2="${(r+1)*100}"/>`;
+    if (r<n-1 && c.grid[r+1][k]!==g) w += `<line x1="${k*100}" y1="${(r+1)*100}" x2="${(k+1)*100}" y2="${(r+1)*100}"/>`;
   }
-  w += '<rect x="0" y="0" width="600" height="600" fill="none" stroke-width="14"/></g></svg>';
+  w += `<rect x="0" y="0" width="${W}" height="${W}" fill="none" stroke-width="14"/></g></svg>`;
   // labels at first cell of each room
   let lb = '', seen = new Set();
-  for (let r=0;r<6;r++) for (let k=0;k<6;k++){ const g=c.grid[r][k]; if (seen.has(g)) continue; seen.add(g);
-    const nm = c.rooms[g].name; lb += `<span class="rlabel" style="left:${k*100/6}%;top:${r*100/6}%">${esc(SHORT[nm]||nm)}</span>`; }
+  for (let r=0;r<n;r++) for (let k=0;k<n;k++){ const g=c.grid[r][k]; if (seen.has(g)) continue; seen.add(g);
+    const nm = c.rooms[g].name; lb += `<span class="rlabel" style="left:${k*100/n}%;top:${r*100/n}%">${esc(SHORT[nm]||nm)}</span>`; }
   $('plan').innerHTML = f + h + w + lb;
 }
 function renderPeople(){
@@ -740,20 +785,21 @@ function renderPeople(){
   $('ppl').innerHTML = c.people.map((p,i)=>`<button class="p${S.pos[i]?' placed':''}" data-p="${i}" aria-pressed="${sel===i}" style="--pc:${PCOL[i]}">
     <span class="av">${esc(p.name.split(' ').pop()[0])}</span>
     <span><span class="nm">${esc(p.name)} <small>${esc(p.role)}</small></span>${i===0?'<div class="vic">Жертва</div>':''}
-    <ul class="cl">${p.clues.map((q,j)=>`<li class="${S.struck[i+'-'+j]?'x':''}"><span class="sb" data-c="${i}-${j}" role="checkbox" aria-checked="${!!S.struck[i+'-'+j]}" aria-label="Зачеркнуть подсказку">${S.struck[i+'-'+j]?'✓':''}</span><span>${esc(p.name.split(' ').pop()+' '+q.t)}${q.o?` <span class="chip${c.blocking.includes(q.o)?' bl':''}">${ico(q.o,'ic')}</span>`:''}${pchip(q)}</span></li>`).join('') || silentLi(p)}</ul></span></button>`).join('');
+    <ul class="cl">${p.clues.map((q,j)=>`<li class="${S.struck[i+'-'+j]?'x':''}"><span class="sb" data-c="${i}-${j}" role="checkbox" aria-checked="${!!S.struck[i+'-'+j]}" aria-label="Отметить показание">${S.struck[i+'-'+j]?'✓':''}</span><span>${esc(p.name.split(' ').pop()+' '+q.t)}${q.o?` <span class="chip${c.blocking.includes(q.o)?' bl':''}">${ico(q.o,'ic')}</span>`:''}${pchip(q)}</span></li>`).join('') || silentLi(p)}</ul></span></button>`).join('');
 }
 function render(){
   const c = C();
-  $('kick').textContent = `Дело ${ci+1} · ${c.level}`;
+  $('kick').textContent = tut ? 'Обучение' : `Дело ${ci+1} · ${c.level}`;
+  $('gw').style.setProperty('--n', NN());
   $('title').textContent = c.title; $('infoT').textContent = c.title; $('story').textContent = c.story; $('newClues').hidden = !c.intro;
-  $('colh').innerHTML = [...COLS].map(x=>`<span>${x}</span>`).join('');
-  $('rowh').innerHTML = [1,2,3,4,5,6].map(x=>`<span>${x}</span>`).join('');
+  $('colh').innerHTML = [...COLS.slice(0,NN())].map(x=>`<span>${x}</span>`).join('');
+  $('rowh').innerHTML = Array.from({length:NN()},(_,i)=>`<span>${i+1}</span>`).join('');
   $('markBtn').setAttribute('aria-pressed', markMode);
   const types = [...new Set(Object.values(c.objects))].sort((a,b)=>(c.blocking.includes(a)-c.blocking.includes(b))||NAMES[a].localeCompare(NAMES[b],'ru'));
   const lgi = t => `<span class="lg"><span class="chip">${ico(t,'ic')}</span>${NAMES[t]}</span>`;
   const can = types.filter(t=>!c.blocking.includes(t)), cant = types.filter(t=>c.blocking.includes(t));
-  $('legend').innerHTML = `<div class="lgr"><b>Можно встать</b>${can.map(lgi).join('')}</div><div class="lgr"><b>Нельзя встать</b>${cant.map(lgi).join('')}</div>`;
-  renderTabs(); renderBoard(); renderPeople(); renderStrip(); renderFocus(); updateTG();
+  $('legend').innerHTML = `<div class="lgr"><b><svg class="stepi" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-step"/></svg> Можно встать — на плане у таких предметов значок следа</b>${can.map(lgi).join('')}</div><div class="lgr"><b>Нельзя встать</b>${cant.map(lgi).join('')}</div>`;
+  renderTabs(); renderBoard(); renderPeople(); renderStrip(); renderFocus(); renderCheck(); updateTG(); if (tut) tutStep();
   $('timer').textContent = fmt(S.t);
 }
 function place(p, r, k, swap){
@@ -762,41 +808,56 @@ function place(p, r, k, swap){
   snap();
   const other = whoAt(r,k), from = S.pos[p];
   if (other!==null && other!==p) { if (swap && from) S.pos[other] = from; else delete S.pos[other]; }
-  S.pos[p] = [r,k]; S.marks = S.marks.filter(x=>x!==r*6+k);
-  buzz(); sel = null; save(); render(); checkFull();
+  S.pos[p] = [r,k]; S.marks = S.marks.filter(x=>x!==r*NN()+k);
+  buzz(); sel = null; save(); render();
 }
-function checkFull(){
+function allPlaced(){ return Object.keys(S.pos).length === C().people.length; }
+function renderCheck(){
+  const b = $('checkBtn'), n = Object.keys(S.pos).length, tot = C().people.length;
+  if (S.solved) { b.innerHTML = 'Дело раскрыто <small>смотреть развязку</small>'; b.className = 'checkbtn done'; return; }
+  b.innerHTML = allPlaced() ? 'Проверить версию' : `Проверить версию <small>расставлено ${n} из ${tot}</small>`;
+  b.className = 'checkbtn' + (allPlaced() ? ' ready' : '');
+}
+function checkVersion(){
   const c = C();
-  if (Object.keys(S.pos).length < 6 || conflicts().size) return;
-  const ok = c.people.every((p,i)=>S.pos[i] && S.pos[i][0]===p.pos[0] && S.pos[i][1]===p.pos[1]);
-  if (!ok) { toast('Все на местах, но что-то не сходится. Перепроверьте подсказки.'); buzz('err'); return; }
-  S.stage = 'accuse'; save(); accuse();
+  if (S.solved) return epilogue();
+  if (!allPlaced()) { toast(`Сначала расставьте всех: ${Object.keys(S.pos).length} из ${c.people.length}`); buzz('err'); return; }
+  const ok = c.people.every((p,i)=>S.pos[i][0]===p.pos[0] && S.pos[i][1]===p.pos[1]);
+  if (!ok) {
+    S.wrong++; save(); buzz('err');
+    const b = $('checkBtn'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+    toast(conflicts().size ? 'Не сходится: двое стоят в одной строке или столбце' : 'Версия не сходится — кто-то стоит не на своём месте');
+    return;
+  }
+  S.solved = true; S.stage = 'done'; sel = null; save(); stopTimer(); buzz('ok');
+  if (!tut) {
+    const key = 'sledoku:best:'+keyOf(c), best = store.get(key);
+    const plays = (best && best.plays || 0) + 1;
+    if (!best || S.t < best.t) store.set(key, {t:S.t, hints:S.hints, wrong:S.wrong, plays}); else store.set(key, {...best, plays});
+  }
+  render(); epilogue();
 }
-function accuse(){
-  const c = C();
-  $('card').innerHTML = `<h3>Расстановка верна. Кто убийца?</h3><p>Убийца остался с жертвой наедине в одной комнате.</p>
-    <div class="acc">${c.people.slice(1).map((p,j)=>`<button data-a="${j+1}" style="--pc:${PCOL[j+1]}"><span class="av">${esc(p.name[0])}</span>${esc(p.name)}</button>`).join('')}</div>
-    <button class="btn grow" id="closeS">Ещё посмотреть на план</button>`;
-  $('sheet').classList.add('on'); updateTG();
-}
-function win(){
-  const c = C(), k = c.people[c.killer];
-  S.solved = true; S.stage = 'done'; save(); stopTimer(); buzz('ok');
+function epilogue(){
+  const c = C(), k = c.people[c.killer], v = c.people[0];
+  const room = c.rooms[c.grid[k.pos[0]][k.pos[1]]].name;
+  const best = tut ? null : store.get('sledoku:best:'+keyOf(c));
   const next = (ci+1) % CASES.length;
-  $('card').innerHTML = `<p style="margin:0">Дело раскрыто</p><div class="big">${esc(k.name)}</div>
-    <p>${esc(k.role[0].toUpperCase()+k.role.slice(1))} — ${k.sex==='f'?'единственная':'единственный'}, кто был с жертвой в комнате «${esc(c.rooms[c.grid[k.pos[0]][k.pos[1]]].name)}».</p>
-    <div class="stats"><span>Время<b>${fmt(S.t)}</b></span><span>Подсказки<b>${S.hints}</b></span><span>Ошибки<b>${S.wrongAcc}</b></span></div>
-    <button class="btn primary grow" id="nextC" data-n="${next}" style="width:100%">Следующее дело</button>`;
-  $('sheet').classList.add('on'); renderTabs(); updateTG();
+  $('card').innerHTML = `<p class="ep">Версия подтверждена — все на своих местах</p>
+    <p style="margin:0">Убийца</p><div class="big">${esc(k.name)}</div>
+    <p>${esc(k.role[0].toUpperCase()+k.role.slice(1))} — ${k.sex==='f'?'единственная, кто осталась':'единственный, кто остался'} с жертвой наедине: ${esc(v.name.split(' ').pop())} и ${esc(k.name)} были в комнате «${esc(room)}» вдвоём.</p>
+    <div class="stats"><span>Время<b>${fmt(S.t)}</b></span><span>Неверных проверок<b>${S.wrong}</b></span><span>Подсказок<b>${S.hints}</b></span>${best?`<span>Лучшее время<b>${fmt(best.t)}</b></span>`:''}</div>
+    ${tut ? '<button class="btn primary wide" id="tutDone">Обучение пройдено — к первому делу</button>' : `<button class="btn primary wide" id="nextC" data-n="${next}">Следующее дело</button>`}
+    <button class="btn wide" id="closeS" style="margin-top:8px">Посмотреть на план</button>`;
+  $('sheet').classList.add('on'); updateTG();
 }
 function startTimer(){ stopTimer(); if (S.solved) return; tick = setInterval(()=>{ if (document.hidden) return; S.t++; $('timer').textContent = fmt(S.t); if (S.t%5===0) save(); },1000); }
 function stopTimer(){ clearInterval(tick); }
-function open(i){ save(); ci = i; sel = null; load(); closeD(); $('sheet').classList.remove('on'); render(); startTimer(); if (S.stage==='accuse') accuse(); else maybeIntro(); }
+function open(i){ if (S) save(); if (tut) endTut(true); ci = i; CUR = null; sel = null; load(); closeD(); $('sheet').classList.remove('on'); render(); startTimer(); maybeIntro(); }
 
 $('tabs').addEventListener('click', e=>{ const b=e.target.closest('.case'); if (b) open(+b.dataset.i); });
 $('ppl').addEventListener('click', e=>{
   const li = e.target.closest('.sb[data-c]');
-  if (li) { const key = li.dataset.c; S.struck[key] = !S.struck[key]; save(); renderPeople(); return; }
+  if (li) { const key = li.dataset.c; S.struck[key] = !S.struck[key]; save(); renderPeople(); renderFocus(); if (tut) tutStep(); return; }
   const b = e.target.closest('.p'); if (!b) return;
   if (S.solved) { toast('Дело уже раскрыто. «Сначала» — сыграть заново'); return; }
   const p = +b.dataset.p; sel = sel===p ? null : p; markMode = false; buzz(); if (window.innerWidth < 880) closeD(); render();
@@ -806,14 +867,19 @@ $('plan').addEventListener('click', e=>{
   const b = e.target.closest('.cell'); if (!b) return;
   if (S.solved) { toast('Дело уже раскрыто. «Сначала» — сыграть заново'); return; }
   const r = +b.dataset.r, k = +b.dataset.k, here = whoAt(r,k);
-  if (markMode) { if (here!==null||blocked(C(),r,k)) return; snap(); const id=r*6+k; S.marks = S.marks.includes(id)?S.marks.filter(x=>x!==id):[...S.marks,id]; buzz(); save(); renderBoard(); return; }
-  if (here!==null) { sel = sel===here ? null : here; markMode = false; buzz(); render(); return; }
+  if (markMode) { if (here!==null||blocked(C(),r,k)) return; snap(); const id=r*NN()+k; S.marks = S.marks.includes(id)?S.marks.filter(x=>x!==id):[...S.marks,id]; buzz(); save(); renderBoard(); return; }
+  if (here!==null) {
+    const now = Date.now();
+    if (lastTap && lastTap.p===here && now-lastTap.t < 380) { lastTap = null; removeP(here); return; }
+    lastTap = {p:here, t:now};
+    sel = sel===here ? null : here; markMode = false; buzz(); render(); return;
+  }
   if (sel!==null) return place(sel, r, k);
   cellInfo(r,k);
 });
 $('markBtn').onclick = ()=>{ markMode = !markMode; sel = null; render(); toast(markMode?'Пометки: нажимайте на клетки, где никого быть не может':'Пометки выключены'); };
 $('undoBtn').onclick = ()=>{ const h = S.hist.pop(); if (!h) return toast('Нечего отменять'); const o = JSON.parse(h); S.pos=o.pos; S.marks=o.marks; save(); render(); };
-$('resetBtn').onclick = ()=>{ closeD(); if (S.solved) { S = fresh(); S.seen = true; sel=null; save(); render(); startTimer(); toast('Новая попытка'); return; } snap(); S.pos={}; S.marks=[]; S.struck={}; S.stage='place'; sel=null; save(); render(); toast('Поле очищено — можно отменить'); };
+$('resetBtn').onclick = ()=>{ closeD(); if (S.solved) { S = fresh(); S.seen = true; sel=null; save(); render(); startTimer(); toast('Новая попытка — время пошло заново'); return; } snap(); S.pos={}; S.marks=[]; S.struck={}; S.stage='place'; sel=null; save(); render(); toast('Поле очищено — можно отменить'); };
 $('hintBtn').onclick = ()=>{
   const c = C(); if (S.solved) return;
   const wrong = c.people.map((p,i)=>i).filter(i=>!(S.pos[i] && S.pos[i][0]===c.people[i].pos[0] && S.pos[i][1]===c.people[i].pos[1]));
@@ -823,22 +889,83 @@ $('hintBtn').onclick = ()=>{
 };
 $('sheet').addEventListener('click', e=>{
   if (e.target.id==='sheet' || e.target.id==='closeS') { $('sheet').classList.remove('on'); updateTG(); return; }
-  const a = e.target.closest('[data-a]');
-  if (a) { if (+a.dataset.a===C().killer) win(); else { S.wrongAcc++; save(); buzz('err'); a.disabled = true; a.style.opacity=.4; toast('Невиновный под арестом. Подумайте ещё.'); } return; }
+  if (e.target.closest('#tutDone')) { $('sheet').classList.remove('on'); endTut(true); open(0); return; }
   const n = e.target.closest('#nextC'); if (n) open(+n.dataset.n);
 });
 document.addEventListener('keydown', e=>{ if (e.key==='Escape') { if (openId) return closeD(); sel=null; $('sheet').classList.remove('on'); render(); } });
 window.addEventListener('pagehide', save);
 
+/* ---------- interactive tutorial on a small 4×4 plan ---------- */
+const TUT = (()=>{
+  const items = [{t:'wardrobe',cells:[[0,0]]},{t:'buffet',cells:[[0,3]]},{t:'stove',cells:[[1,3]]},{t:'rug',cells:[[1,1]]},
+                 {t:'bench',cells:[[2,0],[2,1]]},{t:'plant',cells:[[3,0]]},{t:'chair',cells:[[3,2]]}];
+  const objects = {}; items.forEach(it=>it.cells.forEach(([r,k])=>objects[r+','+k]=it.t));
+  return {id:'tutorial', title:'Дача Карповых', level:'Обучение', story:'Короткое дело, чтобы познакомиться с правилами.',
+    grid:['aabb','aabb','ccbb','cccc'], rooms:{a:{name:'Гостиная'},b:{name:'Кухня'},c:{name:'Веранда'}},
+    items, objects, blocking: CASES[0].blocking, killer:1,
+    people:[{name:'Профессор Карпов',role:'хозяин дачи',sex:'m',clues:[{t:'был в ряду 1'}],pos:[0,1]},
+            {name:'Нина',role:'соседка',sex:'f',clues:[{t:'была в гостиной'}],pos:[1,0]},
+            {name:'Вера',role:'кухарка',sex:'f',clues:[{t:'сидела на стуле',o:'chair'}],pos:[3,2]},
+            {name:'Глеб',role:'садовник',sex:'m',clues:[{t:'был рядом с плитой',o:'stove'}],pos:[2,3]}]};
+})();
+const at = i => !!S.pos[i] && S.pos[i][0]===C().people[i].pos[0] && S.pos[i][1]===C().people[i].pos[1];
+const TSTEPS = [
+  {t:'Добро пожаловать!', p:'Ваша задача — восстановить, кто где был в момент убийства. Когда все окажутся на своих местах, станет ясно, кто убийца. Покажу всё на маленьком деле.', next:true},
+  {t:'Координаты', p:'Буквы сверху — столбцы, цифры слева — ряды. Клетка B1 — это столбец B, ряд 1. Они пригодятся для показаний вроде «был в ряду 1».', next:true, hl:['#colh','#rowh']},
+  {t:'Выберите человека', p:'Внизу — подозреваемые. Нажмите на портрет Веры.', hl:['.m[data-p="2"]'], done:()=>sel===2},
+  {t:'Показание', p:'В карточке — её показание: «Вера сидела на стуле». Золотом подсвечены клетки, куда её можно поставить. Найдите стул и нажмите на его клетку.', hl:['#focus'], wait:2, done:()=>at(2)},
+  {t:'Отметьте учтённое', p:'Кружок слева от показания — отметка «учтено»: показание станет бледнее. Нажмите на кружок.', enter:()=>{ sel = 2; }, hl:['.sb[data-c="2-0"]'], done:()=>!!S.struck['2-0']},
+  {t:'Правила плана', p:'В каждом ряду и столбце — только один человек. Шкаф, буфет, плита занимают клетку — туда встать нельзя. А на предметы со значком следа — стул, скамейку, ковёр — можно.', enter:()=>{ sel = null; }, next:true, hl:['#plan']},
+  {t:'«Рядом»', p:'Глеб был рядом с плитой. «Рядом» — соседняя клетка слева, справа, сверху или снизу в той же комнате. Перетащите портрет Глеба на нужную клетку — или нажмите на портрет, а потом на клетку.', hl:['.m[data-p="3"]'], wait:3, done:()=>at(3)},
+  {t:'Двойной тап', p:'Чтобы убрать человека с плана, дважды быстро нажмите на него. Уберите Глеба.', hl:['.cell[data-r="2"][data-k="3"]'], done:()=>!S.pos[3]},
+  {t:'Верните Глеба', p:'Отлично. Поставьте Глеба обратно — нажатием или перетаскиванием. Поставленного человека тоже можно перетащить в другую клетку.', hl:['.m[data-p="3"]'], wait:3, done:()=>at(3)},
+  {t:'Показание с координатами', p:'Профессор был в ряду 1. Поставьте его.', hl:['.m[data-p="0"]'], wait:0, done:()=>at(0)},
+  {t:'Теперь сами', p:'Нина была в гостиной. Свободными остались один ряд и один столбец — поставьте её.', hl:['.m[data-p="1"]'], wait:1, done:()=>at(1)},
+  {t:'Проверьте версию', p:'Все на местах. Нажмите «Проверить версию». Если кто-то стоит не там, игра скажет, что версия не сходится.', hl:['#checkBtn'], done:()=>S.solved},
+];
+function tutDone(){ try { return localStorage.getItem('sledoku:tutorial') === 'done'; } catch(e){ return true; } }
+function startTutorial(){
+  if (S) save();
+  closeD(); $('sheet').classList.remove('on');
+  tut = {i:0}; CUR = TUT; sel = null; markMode = false;
+  S = fresh(); S.seen = true; save();
+  render(); startTimer();
+}
+function endTut(mark){
+  if (mark) { try { localStorage.setItem('sledoku:tutorial','done'); } catch(e){} }
+  tut = null; CUR = null; $('coach').hidden = true; document.body.classList.remove('tutmode');
+  document.querySelectorAll('.pulse').forEach(x=>x.classList.remove('pulse'));
+}
+function tutStep(){
+  document.body.classList.toggle('tutmode', !!tut);
+  if (!tut) return;
+  let st = TSTEPS[tut.i];
+  while (st && st.done && st.done()) { tut.i++; st = TSTEPS[tut.i]; if (st && st.enter) { st.enter(); setTimeout(render, 0); } }
+  document.querySelectorAll('.pulse').forEach(x=>x.classList.remove('pulse'));
+  if (!st || S.solved) { $('coach').hidden = true; return; }
+  const wrong = st.wait!=null && S.pos[st.wait] && !at(st.wait);
+  $('coach').hidden = false;
+  $('coach').innerHTML = `<p class="ct">${st.t}</p><p>${st.p}${wrong?' <b>Это не та клетка — перетащите или поставьте заново.</b>':''}</p>
+    <div class="cr"><span class="cstep">Шаг ${tut.i+1} из ${TSTEPS.length}</span><span><button id="tutSkip">Пропустить обучение</button>${st.next?' <button class="go" id="tutNext">Дальше</button>':''}</span></div>`;
+  (st.hl||[]).forEach(q=>document.querySelectorAll(q).forEach(x=>x.classList.add('pulse')));
+  if (tut.shown !== tut.i) { tut.shown = tut.i; const el = st.hl && document.querySelector(st.hl[0]); if (el && tut.i>1) setTimeout(()=>el.scrollIntoView({block:'nearest', behavior:'smooth'}), 60); }
+}
+$('coach').addEventListener('click', e=>{
+  if (e.target.closest('#tutSkip')) { endTut(true); open(0); return; }
+  if (e.target.closest('#tutNext')) { tut.i++; const st = TSTEPS[tut.i]; if (st && st.enter) st.enter(); render(); }
+});
+$('checkBtn').onclick = ()=>checkVersion();
+$('tutBtn').onclick = ()=>startTutorial();
+
+
 let suppress = false, openId = null;
 const short = p => p.name.split(' ').pop();
 function maybeIntro(){
-  // first launch: rules once; later only cases that bring a new mechanic (case.intro)
-  let onb = false; try { onb = localStorage.getItem('sledoku:onboarded') === '1'; } catch(e){}
+  if (!tut && !tutDone()) { startTutorial(); return; }
   const c = C();
-  if (!onb) { try { localStorage.setItem('sledoku:onboarded','1'); } catch(e){} S.seen = true; save(); openD('infoD'); return; }
-  if (c.intro && !S.seen) { S.seen = true; save(); openD('infoD'); }
+  if (!tut && c.intro && !S.seen) { S.seen = true; save(); openD('infoD'); }
 }
+function removeP(p){ snap(); delete S.pos[p]; if (sel===p) sel = null; buzz(); save(); render(); toast(`${short(C().people[p])}: убран${C().people[p].sex==='f'?'а':''} с плана`); }
 function nextUnplaced(after){
   const n = C().people.length;
   for (let d=1; d<=n; d++){ const i = (after+d)%n; if (!S.pos[i]) return i; }
@@ -855,12 +982,12 @@ function renderStrip(){
 function renderFocus(){
   const c = C();
   if (markMode) { $('focus').innerHTML = '<p class="empty"><b>Режим пометок.</b> Ставьте ✕ в клетки, где никого быть не может. Нажмите «Пометки» ещё раз, чтобы выйти.</p>'; return; }
-  if (sel===null) { $('focus').innerHTML = `<p class="empty">${S.solved?'Дело раскрыто. «?» → «Начать дело заново», чтобы сыграть ещё раз.':'Выберите человека и нажмите на клетку — или перетащите портрет на план. Поставленного можно выделить нажатием или перетащить.'}</p>`; return; }
+  if (sel===null) { $('focus').innerHTML = `<p class="empty">${S.solved?'Дело раскрыто. «?» → «Начать дело заново», чтобы сыграть ещё раз и улучшить время.':'Восстановите, кто где был в момент убийства. Выберите человека и нажмите на подсвеченную клетку — или перетащите портрет на план. Двойной тап по фишке убирает её.'}</p>`; return; }
   const p = c.people[sel], at = S.pos[sel];
   $('focus').innerHTML = `<div class="fh"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${sel===0?'жертва · ':''}${esc(p.role)}</small><span class="where${at?' on':''}">${at?COLS[at[1]]+(at[0]+1):'не на плане'}</span>${at?'<button class="rm" id="rmBtn">Убрать</button>':''}</div>
     <ul class="cl">${p.clues.map((q,j)=>`<li class="${S.struck[sel+'-'+j]?'x':''}"><span class="sb" data-c="${sel}-${j}" role="checkbox" aria-checked="${!!S.struck[sel+'-'+j]}" aria-label="Отметить показание">${S.struck[sel+'-'+j]?'✓':''}</span><span>${esc(short(p)+' '+q.t)}${q.o?` <span class="chip">${ico(q.o,'ic')}</span>`:''}${pchip(q)}</span></li>`).join('') || silentLi(p)}</ul>`;
 }
-$('focus').addEventListener('click', e=>{ if (e.target.closest('#rmBtn') && sel!==null && S.pos[sel]) { snap(); const who = sel; delete S.pos[who]; sel = null; buzz(); save(); render(); toast(`${short(C().people[who])}: убран(а) с плана`); return; } const li = e.target.closest('.sb[data-c]'); if (li) { const key = li.dataset.c; S.struck[key] = !S.struck[key]; save(); renderFocus(); renderPeople(); } });
+$('focus').addEventListener('click', e=>{ if (e.target.closest('#rmBtn') && sel!==null && S.pos[sel]) { removeP(sel); return; } const li = e.target.closest('.sb[data-c]'); if (li) { const key = li.dataset.c; S.struck[key] = !S.struck[key]; save(); renderFocus(); renderPeople(); if (tut) tutStep(); } });
 
 /* drawers */
 function openD(id){ closeD(true); openId = id; $(id).classList.add('open'); $('scrim').classList.add('on'); updateTG(); }
@@ -878,14 +1005,14 @@ function updateTG(){
   try {
     if (openId) { TG.BackButton.show(); } else { TG.BackButton.hide(); }
     const mb = TG.MainButton, sheetOn = $('sheet').classList.contains('on');
-    if (S.stage==='accuse' && !sheetOn && !openId) { mb.setText('Назвать убийцу'); mb.show(); }
-    else if (S.solved && !sheetOn && !openId) { mb.setText('Следующее дело'); mb.show(); }
+    if (!S.solved && allPlaced() && !sheetOn && !openId && !tut) { mb.setText('Проверить версию'); mb.show(); }
+    else if (S.solved && !sheetOn && !openId && !tut) { mb.setText('Следующее дело'); mb.show(); }
     else mb.hide();
   } catch(e){}
 }
 if (TG) { try {
   TG.BackButton.onClick(()=>{ if (openId) closeD(); else if ($('sheet').classList.contains('on')) { $('sheet').classList.remove('on'); updateTG(); } });
-  TG.MainButton.onClick(()=>{ if (S.stage==='accuse') accuse(); else if (S.solved) open((ci+1)%CASES.length); updateTG(); });
+  TG.MainButton.onClick(()=>{ if (S.solved) open((ci+1)%CASES.length); else checkVersion(); updateTG(); });
 } catch(e){} }
 
 /* drag a portrait (or a token on the plan) onto a cell; long-press a cell for info */
@@ -949,7 +1076,7 @@ $('strip').addEventListener('click', e=>{ if (e.detail!==0) return; const b = e.
 window.addEventListener('pointercancel', ()=>{ clearTimeout(lp); if (drag && drag.on) { $('ghost').classList.remove('on'); clearOver(); } drag = null; });
 
 
-load(); render(); startTimer(); if (S.stage==='accuse') accuse(); else maybeIntro();
+load(); render(); startTimer(); maybeIntro();
 }
 </script>
 </body>
